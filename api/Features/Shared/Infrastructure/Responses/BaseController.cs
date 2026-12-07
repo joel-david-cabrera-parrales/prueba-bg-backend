@@ -35,6 +35,11 @@ public abstract class BaseController : ControllerBase
         return StatusCode(404, new ApiResponse<object?>(false, null, message ?? "Recurso no encontrado", 404));
     }
 
+    protected IActionResult ConflictResponse(string? message = null)
+    {
+        return StatusCode(409, new ApiResponse<object?>(false, null, message ?? "Conflicto al procesar la solicitud", 409));
+    }
+
     protected IActionResult ServerErrorResponse(string? message = null, Exception? exception = null)
     {
         var msg = message ?? "Error interno del servidor";
