@@ -1,2 +1,25 @@
 volumes/
 .env
+
+# .NET Core / ASP.NET Core
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+.vs/
+.idea/
+*.log
+logs/
+temp/
+*.mdf
+*.ldf
+*.sqlite
+appsettings.Development.json
+appsettings.Local.json
+project.lock.json
+packages/
+Thumbs.db
+.DS_Store
