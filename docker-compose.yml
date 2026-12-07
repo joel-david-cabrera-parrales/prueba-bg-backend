@@ -1,0 +1,32 @@
+name: carrito-compras
+services:
+  postgres:
+    image: postgres:16
+    container_name: carrito-compras-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
+    ports:
+      - "5442:5432"
+    volumes:
+      - ./volumes/postgres_data:/var/lib/postgresql/data
+    networks:
+      - carrito-compras-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER} -d ${DB_DATABASE} && psql -U ${DB_USER} -d ${DB_DATABASE} -c 'SELECT 1'",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+networks:
+  carrito-compras-network:
+    driver: bridge
+volumes:
+  api_bin:
+  api_obj:
