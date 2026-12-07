@@ -1,13 +1,19 @@
 using Microsoft.OpenApi.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using api.Features.Shared.Infrastructure.Contracts;
 using api.Features.Shared.Infrastructure.Persistence;
-using System.Text.Json;
+using api.Features.Shared.Domain.Contracts;
+using api.Features.Shared.Infrastructure.Adapters;
+using api.Features.Shared.Infrastructure.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add(typeof(JwtAuthorizationFilter));
+})
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
@@ -30,6 +36,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Repositorio y Unit of Work (contrato abstracto + implementación EF Core)
 builder.Services.AddScoped(typeof(RepositoryBase<>), typeof(EfRepository<>));
 builder.Services.AddScoped<UnitOfWorkBase, EfUnitOfWork>();
+
+// Token service (contrato + adaptador JWT)
+builder.Services.AddScoped<TokenServiceBase, JwtTokenAdapter>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
