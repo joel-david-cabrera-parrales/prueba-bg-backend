@@ -1,0 +1,19 @@
+using System.Threading;
+using System.Threading.Tasks;
+using api.Features.Auth.Domain.Entities;
+using api.Features.Auth.Domain.ValueObjects;
+
+namespace api.Features.Auth.Domain.Repositories;
+
+public interface ISessionRepository
+{
+    Task<Session?> GetByIdAsync(SessionId sessionId, CancellationToken ct = default);
+    Task<IEnumerable<Session>> GetAllAsync(CancellationToken ct = default);
+    Task<Session?> GetActiveByUserIdAsync(UserId userId, CancellationToken ct = default);
+    Task<IEnumerable<Session>> GetActiveSessionsByUserIdAsync(UserId userId, CancellationToken ct = default);
+    Task<Session> AddAsync(Session session, CancellationToken ct = default);
+    Task<Session> UpdateAsync(Session session, CancellationToken ct = default);
+    Task DeleteAsync(SessionId sessionId, CancellationToken ct = default);
+    Task<bool> ExistsAsync(SessionId sessionId, CancellationToken ct = default);
+    Task<int> CountActiveByUserIdAsync(UserId userId, CancellationToken ct = default);
+}
