@@ -24,6 +24,25 @@ services:
       timeout: 5s
       retries: 10
       start_period: 15s
+
+  backend:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    container_name: mvc-app-dev
+    command: ["dotnet", "watch", "run", "--no-restore", "--non-interactive", "--urls", "http://0.0.0.0:8080"]
+    ports:
+      - "5000:8080"
+    volumes:
+      - ./api:/app
+      - api_bin:/app/bin
+      - api_obj:/app/obj
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:8080
+      - DOTNET_USE_POLLING_FILE_WATCHER=1
+      - DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER=1
+      - DOTNET_WATCH_RESTART_ON_RUDE_EDIT=true
 networks:
   carrito-compras-network:
     driver: bridge
