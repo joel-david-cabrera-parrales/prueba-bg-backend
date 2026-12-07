@@ -1,4 +1,7 @@
 using Microsoft.OpenApi.Models;
+using Microsoft.EntityFrameworkCore;
+using api.Features.Shared.Infrastructure.Contracts;
+using api.Features.Shared.Infrastructure.Persistence;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +19,17 @@ builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteOptions>(options =>
 {
     options.LowercaseUrls = true;
 });
+
+// Cadena de conexión a PostgreSQL
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Host=localhost;Port=5442;Database=main_db;Username=postgres;Password=postgres";
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Repositorio y Unit of Work (contrato abstracto + implementación EF Core)
+builder.Services.AddScoped(typeof(RepositoryBase<>), typeof(EfRepository<>));
+builder.Services.AddScoped<UnitOfWorkBase, EfUnitOfWork>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

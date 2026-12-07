@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace api.Shared;
+namespace api.Features.Shared.Infrastructure.Responses;
 
 public class ApiResponse<T>
 {

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using api.Shared;
+using api.Features.Shared.Infrastructure.Responses;
 
-namespace api.Controllers;
+namespace api.Features.Shared.Infrastructure.Responses;
 
 [ApiController]
 public abstract class BaseController : ControllerBase
