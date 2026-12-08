@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace api.Features.Auth.Application.Contracts;
+namespace api.Features.Shared.Application.Contracts;
 
 /// <summary>
 /// Contrato de servicio de aplicación para sembrar usuarios semilla.

@@ -3,9 +3,10 @@ using System.Threading.Tasks;
 using api.Features.Auth.Domain.Entities;
 using api.Features.Auth.Domain.Interfaces;
 using api.Features.Auth.Domain.Repositories;
-using api.Features.Auth.Domain.UseCases;
 using api.Features.Auth.Domain.ValueObjects;
 using api.Features.Shared.Domain.Contracts;
+using api.Features.Shared.Domain.Interfaces;
+using api.Features.Shared.Domain.UseCases;
 using AuthPasswordHasher = api.Features.Auth.Domain.Services.PasswordHasherBase;
 
 namespace api.Features.Auth.Application.UseCases;

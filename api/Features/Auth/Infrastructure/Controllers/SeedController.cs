@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using api.Features.Auth.Application.Contracts;
+using api.Features.Shared.Application.Contracts;
 using api.Features.Shared.Infrastructure.Responses;
 
 namespace api.Features.Auth.Infrastructure.Controllers;

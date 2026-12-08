@@ -1,4 +1,4 @@
-namespace api.Features.Auth.Domain.Interfaces;
+namespace api.Features.Shared.Domain.Interfaces;
 
 public sealed record SeedUserCommand
 {

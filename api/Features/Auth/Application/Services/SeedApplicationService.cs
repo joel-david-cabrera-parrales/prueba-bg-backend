@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using api.Features.Auth.Application.Contracts;
 using api.Features.Auth.Domain.Interfaces;
 using api.Features.Auth.Domain.UseCases;
-using api.Features.Shared.Infrastructure.Responses;
+using api.Features.Shared.Application.Contracts;
+using api.Features.Shared.Domain.Interfaces;
+using api.Features.Shared.Domain.UseCases;
 
 namespace api.Features.Auth.Application.Services;
 
