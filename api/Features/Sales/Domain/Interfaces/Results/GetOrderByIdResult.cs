@@ -13,7 +13,7 @@ public sealed record GetOrderByIdResult(
 );
 
 public sealed record OrderItemDto(
-    int ProductId,
+    Guid ProductId,
     string ProductName,
     int Quantity,
     decimal UnitPrice,

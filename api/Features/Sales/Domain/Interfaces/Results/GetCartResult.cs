@@ -9,7 +9,7 @@ public sealed record GetCartResult(
 );
 
 public sealed record CartItemDto(
-    int ProductId,
+    Guid ProductId,
     string ProductName,
     int Quantity,
     decimal UnitPrice,

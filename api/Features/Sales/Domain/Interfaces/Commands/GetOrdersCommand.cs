@@ -1,3 +1,5 @@
 namespace api.Features.Sales.Domain.Interfaces.Commands;
 
-public sealed record GetOrdersCommand(string UserId);
+using api.Features.Sales.Domain.ValueObjects;
+
+public sealed record GetOrdersCommand(UserId UserId);
