@@ -1,5 +1,7 @@
 using Microsoft.OpenApi.Models;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
+using System.Reflection;
 using System.Text.Json;
 using Serilog;
 using api.Features.Auth.Application.Contracts;
@@ -41,7 +43,7 @@ try
     // Add services to the container.
     builder.Services.AddControllers(options =>
     {
-        options.Filters.Add(typeof(JwtAuthorizationFilter));
+        // Filtro JWT no aplicado globalmente; cada ruta decide si requiere autenticación
     })
         .AddJsonOptions(options =>
         {
@@ -105,6 +107,11 @@ try
             Version = "v1",
             Description = "API para el carrito de compras"
         });
+
+        // Incluir comentarios XML para mostrar documentación en Swagger
+        var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+        var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+        c.IncludeXmlComments(xmlPath);
     });
 
     var app = builder.Build();
