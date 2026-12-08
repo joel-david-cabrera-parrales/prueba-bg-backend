@@ -15,12 +15,18 @@ using api.Features.Auth.Infrastructure.DataSources;
 using api.Features.Auth.Infrastructure.Repositories;
 using api.Features.Auth.Infrastructure.Services;
 using api.Features.Shared.Domain.Contracts;
+using api.Features.Health.Application.UseCases;
 using api.Features.Shared.Infrastructure.Contracts;
 using api.Features.Shared.Infrastructure.Persistence;
 using api.Features.Shared.Infrastructure.Adapters;
 using api.Features.Shared.Infrastructure.Filters;
 using api.Features.Shared.Infrastructure.Middleware;
 using api.Features.Shared.Infrastructure.Services;
+using api.Features.Health.Domain.Repositories;
+using api.Features.Health.Domain.UseCases;
+using api.Features.Health.Application.Contracts;
+using api.Features.Health.Application.Services;
+using api.Features.Health.Infrastructure.Repositories;
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(new ConfigurationBuilder()
@@ -100,6 +106,11 @@ try
 
     // Auth application service
     builder.Services.AddScoped<AuthApplicationServiceBase, AuthApplicationService>();
+
+    // Health service
+    builder.Services.AddScoped<IHealthRepository, EfHealthRepository>();
+    builder.Services.AddScoped<HealthCheckUseCase, HealthCheckUseCaseImpl>();
+    builder.Services.AddScoped<HealthApplicationServiceBase, HealthApplicationService>();
 
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();

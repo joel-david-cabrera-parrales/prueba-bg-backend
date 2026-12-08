@@ -43,6 +43,14 @@ services:
       - DOTNET_USE_POLLING_FILE_WATCHER=1
       - DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER=1
       - DOTNET_WATCH_RESTART_ON_RUDE_EDIT=true
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_DATABASE=main_db
+    networks:
+      - carrito-compras-network
+    depends_on:
+      postgres:
+        condition: service_healthy
 networks:
   carrito-compras-network:
     driver: bridge
