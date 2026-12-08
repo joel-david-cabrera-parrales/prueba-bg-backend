@@ -1,252 +1,149 @@
-# Carrito de Compras — Backend
+# Ecommerce API — Backend
 
-API REST ASP.NET Core para el carrito de compras. Gestiona autenticación (login, refresh y revocación de sesiones) y estado de salud del servicio, con persistencia en PostgreSQL y documentación automática vía Swagger.
+API REST en ASP.NET Core para autenticación, catálogo, carrito y órdenes. Usa PostgreSQL y Entity Framework Core; la documentación interactiva está disponible con Swagger en Development.
 
----
+## Stack
 
-## Stack tecnológico
+- .NET 10 / ASP.NET Core Web API
+- PostgreSQL 16
+- EF Core y Npgsql
+- JWT para endpoints protegidos
+- Swagger/OpenAPI y Serilog
+- Docker Compose para PostgreSQL y API
 
-| Capa | Tecnología | Versión |
-|------|-----------|---------|
-| Lenguaje | C# | .NET 10 |
-| Framework | ASP.NET Core Web API | net10.0 |
-| Base de datos | PostgreSQL | 16 |
-| ORM | Entity Framework Core + Npgsql | 9.0.0 |
-| Autenticación | JWT Bearer + System.IdentityModel.Tokens.Jwt | 10.0.0 / 8.5.0 |
-| Hash de contraseñas | BCrypt.Net-Next | 4.0.3 |
-| Logging | Serilog (consola + archivo JSON rotativo) | 8.0.0 / 6.0.0 |
-| Documentación | Swagger / OpenAPI (Swashbuckle) | 7.2.0 |
-| Contenedores | Docker + Docker Compose | — |
+## Requisitos por modo
 
----
+| Modo | Requisitos |
+| --- | --- |
+| Desarrollo con Docker | Docker Desktop con Docker Compose; Node.js/npm si también ejecutarás Angular localmente. |
+| Desarrollo sin Docker | .NET SDK 10 y PostgreSQL 16; Node.js/npm para Angular. |
+| Ejecución Release | .NET 10 Runtime, PostgreSQL accesible, variables de entorno/secretos y un origen frontend permitido por CORS. Node.js/npm solo se necesitan para compilar Angular. |
 
-## Arquitectura de carpetas
+## 1. Desarrollo con Docker Compose
 
-```
-backend/
-├── api/
-│   ├── Features/
-│   │   ├── Auth/          # Autenticación: login, refresh, revoke, seed de usuario
-│   │   │   ├── Application/   # Use cases y servicios de aplicación
-│   │   │   ├── Domain/        # Contratos, repositorios, servicios de dominio
-│   │   │   └── Infrastructure/# Data sources, repositorios EF, adaptadores JWT/BCrypt
-│   │   ├── Health/        # Endpoint de salud (/health)
-│   │   │   ├── Application/
-│   │   │   ├── Domain/
-│   │   │   └── Infrastructure/
-│   │   └── Shared/        # Compartido: contratos, persistencia, middleware, filtros
-│   ├── Properties/
-│   │   └── launchSettings.json   # Perfil local (http, localhost:5206)
-│   ├── Dockerfile.dev     # Imagen de desarrollo (dotnet watch)
-│   ├── Program.cs         # Punto de entrada, DI, Swagger, Serilog, EF Core
-│   ├── appsettings.json   # Configuración base (conexión, JWT, Serilog)
-│   └── appsettings.Development.json
-├── docker/
-│   └── postgres/
-│       └── initdb/
-│           └── 01-init.sql   # Script SQL que crea tablas y extensiones al iniciar Postgres
-├── volumes/
-│   └── postgres_data/      # Volumen persistente de datos de PostgreSQL
-├── docs/
-│   └── Prueba Tecnica Desarrollador NetCore Angular.pdf
-├── docker-compose.yml      # Orquestación: postgres + backend
-└── .env                    # Variables de entorno (DB_USER, DB_PASSWORD, DB_DATABASE)
-```
-
-La aplicación sigue una arquitectura por **features** con capas separadas (Application / Domain / Infrastructure), Repository + Unit of Work, y data sources para mantener el acceso a datos desacoplado.
-
----
-
-## Requisitos previos
-
-- [.NET SDK 10.0](https://dotnet.microsoft.com/download) (para ejecución local sin Docker)
-- [Docker](https://www.docker.com/) y [Docker Compose](https://docs.docker.com/compose/) (forma recomendada)
-- Opcional: cliente `psql` para conectar directamente a PostgreSQL
-
----
-
-## Variables de entorno
-
-El archivo `.env` en la raíz del backend define la configuración de la base de datos:
-
-```env
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_DATABASE=main_db
-```
-
-| Variable | Valor por defecto | Descripción |
-|----------|-------------------|-------------|
-| `DB_USER` | `postgres` | Usuario de PostgreSQL |
-| `DB_PASSWORD` | `postgres` | Contraseña de PostgreSQL |
-| `DB_DATABASE` | `main_db` | Nombre de la base de datos |
-
-Estas variables se inyectan tanto al contenedor de PostgreSQL como al backend. Puedes editar `.env` antes de levantar los servicios.
-
----
-
-## 1. Inicialización con Docker Compose (recomendado)
-
-Desde la carpeta `backend`:
+Desde `backend/`:
 
 ```bash
-# 1. Revisa (o ajusta) el archivo .env con tus credenciales de Postgres
-# 2. Levanta base de datos y backend
 docker compose up -d --build
-
-# 3. Verifica que los contenedores estén corriendo
 docker compose ps
-
-# 4. Consulta los logs si algo falla
 docker compose logs -f backend
-docker compose logs -f postgres
 ```
 
-### Qué ocurre al levantar
+URLs locales:
 
-- Se crea la red `carrito-compras-network`.
-- Se inicia **PostgreSQL 16** en el puerto host `5442` → contenedor `5432`.
-- Al arrancar Postgres por primera vez se ejecuta `docker/postgres/initdb/01-init.sql`, que crea la extensión `pgcrypto` y las tablas `Users` y `Sessions`.
-- Se inicia el **backend** (imagen `mcr.microsoft.com/dotnet/sdk:10.0`) con `dotnet watch run` en `http://0.0.0.0:8080`, mapeado al host en el puerto `5000`.
-- El backend espera a que PostgreSQL esté sano (`depends_on` con `condition: service_healthy`).
-
-### Acceso
-
-| Servicio | URL / Puerto |
-|----------|--------------|
-| API (Swagger) | `http://localhost:5000/` |
+| Servicio | URL |
+| --- | --- |
+| API y Swagger | `http://localhost:5000/` |
 | Swagger JSON | `http://localhost:5000/swagger/v1/swagger.json` |
-| PostgreSQL | `localhost:5442` (usuario `postgres`, DB `main_db`) |
+| PostgreSQL | `localhost:5442` |
 
-Para detener y limpiar:
+La base se crea usando `docker/postgres/initdb/01-init.sql` cuando se inicializa por primera vez el volumen. El script crea usuarios, sesiones, productos, carritos, artículos de carrito, órdenes y artículos de orden. El esquema se administra con este SQL; no se usan migraciones EF.
 
-```bash
-docker compose down          # detiene y elimina contenedores y red
-docker compose down -v       # además borra los volúmenes (¡pierdes los datos de Postgres!)
-```
+> `docker compose down -v` borra el volumen y todos los datos locales.
 
----
+Para levantar la aplicación completa, siembra datos con los pasos de **Inicializar datos de prueba** y después inicia Angular siguiendo `../frontend-user-portal/README.md`.
 
-## 2. Inicialización local (sin Docker)
+## 2. Desarrollo local sin Docker
 
-Si prefieres ejecutar el backend directamente en tu máquina:
+1. Inicia PostgreSQL y ejecuta `docker/postgres/initdb/01-init.sql` si la base aún no tiene el esquema.
+2. Desde `backend/api/`, configura una conexión local. Por ejemplo:
 
-### A. Preparar PostgreSQL
-
-1. Instala y ejecuta PostgreSQL localmente.
-2. Crea la base de datos y usuario según tu `.env`:
-
-```sql
-CREATE USER postgres WITH PASSWORD 'postgres';
-CREATE DATABASE main_db OWNER postgres;
-```
-
-3. (Opcional) Ejecuta el script de inicialización para crear las tablas:
-
-```bash
-psql -U postgres -d main_db -f docker/postgres/initdb/01-init.sql
-```
-
-### B. Ejecutar la API
-
-Desde la carpeta `api/`:
-
-```bash
-# Restaura paquetes NuGet
-dotnet restore
-
-# Ejecuta la aplicación (entorno Development)
+```powershell
+$env:ConnectionStrings__DefaultConnection = 'Host=localhost;Port=5442;Database=main_db;Username=postgres;Password=postgres'
 dotnet run
 ```
 
-La aplicación estará disponible en `http://localhost:5206` (según `launchSettings.json`) o en la URL que indiques con `--urls`.
+El perfil de `launchSettings.json` usa `http://localhost:5206`. Angular usa `src/environments/environment.development.ts` durante `npm start`/`ng serve`; si ejecutas el backend así, cambia en ese archivo `apiUrl` a `http://localhost:5206/api/` o configura la API para escuchar en el puerto `5000`.
 
-> **Nota:** la cadena de conexión por defecto apunta a `Host=localhost;Port=5442;...`. Si usas PostgreSQL local en el puerto estándar `5432`, ajusta `ConnectionStrings:DefaultConnection` en `appsettings.json` o define la variable de entorno correspondiente.
+## 3. Ejecución sin servidores de desarrollo (Release)
 
----
+Este flujo no usa `dotnet watch`, `ng serve` ni los Dockerfiles `.dev`. Requiere PostgreSQL disponible y el runtime de .NET 10 en el servidor. La base debe tener el esquema de `docker/postgres/initdb/01-init.sql`, aplicado una sola vez.
 
-## 3. Cómo se inicializan la base de datos y los servicios
+1. Configura secretos y conexión mediante variables de entorno. No reutilices la clave JWT de ejemplo de `appsettings.json`:
 
-### Base de datos
+   ```text
+   ASPNETCORE_ENVIRONMENT=Production
+   ASPNETCORE_URLS=http://0.0.0.0:8080
+   ConnectionStrings__DefaultConnection=Host=<db-host>;Port=5432;Database=<db>;Username=<user>;Password=<secret>
+   Jwt__Key=<secret-de-al-menos-32-caracteres>
+   Jwt__Issuer=<issuer>
+   Jwt__Audience=<audience>
+   Jwt__ExpiryMinutes=60
+   ```
 
-El esquema no se genera con migraciones de EF Core (`dotnet ef migrations`). En su lugar, se inicializa mediante el script SQL:
+2. Desde `backend/api/`, publica y ejecuta:
 
-`docker/postgres/initdb/01-init.sql`
+   ```bash
+   dotnet restore
+   dotnet publish api.csproj -c Release -o ./publish
+   dotnet ./publish/api.dll --urls http://0.0.0.0:8080
+   ```
 
-Este script se monta en `/docker-entrypoint-initdb.d` dentro del contenedor de PostgreSQL y se ejecuta automáticamente la primera vez que se crea el volumen de datos. Incluye:
+3. Publica la API detrás de HTTPS (por ejemplo, con un reverse proxy) y verifica `https://<api-host>/api/health`. Swagger solo se habilita cuando `ASPNETCORE_ENVIRONMENT=Development`.
 
-- Extensión `pgcrypto` (para `gen_random_uuid()`).
-- Tabla `"Users"`: `Id` (UUID PK), `Email` (único), `PasswordHash`, `IsActive`, `CreatedAt`, `UpdatedAt`.
-- Tabla `"Sessions"`: `Id` (UUID PK), `UserId` (FK → Users), `AccessToken`, `RefreshToken` (único), `CreatedAt`, `ExpiresAt`, `IsRevoked`, `RevokedAt`.
-- Índices únicos y de búsqueda en `Email`, `UserId` y `RefreshToken`.
+**Antes de conectarla a un frontend desplegado**, actualiza la allowlist CORS en `api/Program.cs`: actualmente solo contempla `http://localhost:4200` y `http://localhost:4201`. Además, las rutas `POST /api/seed/usuarios` y `POST /api/seed/productos` son públicas en el código actual; no las expongas en producción sin restringirlas o protegerlas.
 
-Los datos persisten en el volumen `./volumes/postgres_data` montado en `/var/lib/postgresql/data`.
+## Inicializar datos de prueba
 
-### Servicios
+Con la API levantada, ejecuta estas peticiones desde Swagger o Postman:
 
-El archivo `docker-compose.yml` define dos servicios:
-
-| Servicio | Imagen | Puerto host | Comando de arranque |
-|----------|--------|-------------|---------------------|
-| `postgres` | `postgres:16` | `5442:5432` | Entrypoint oficial de Postgres (incluye `initdb`) |
-| `backend` | `mcr.microsoft.com/dotnet/sdk:10.0` | `5000:8080` | `dotnet watch run --no-restore --non-interactive --urls http://0.0.0.0:8080` |
-
-Detalles de orquestación:
-
-- **Red puente** `carrito-compras-network`: ambos servicios se comunican por nombre de servicio (`postgres` como host de la BD).
-- **Healthcheck**: Postgres se considera listo cuando `pg_isready` y una consulta `SELECT 1` responden correctamente.
-- **`depends_on` con `condition: service_healthy`**: el backend no arranca hasta que Postgres esté sano.
-- **Volúmenes de caché**: `api_bin` y `api_obj` evitan recompilaciones innecesarias en `dotnet watch`.
-- **Variable `DOTNET_USE_POLLING_FILE_WATCHER=1`**: permite que `dotnet watch` detecte cambios de código a través de volúmenes montados en Docker (útil en Windows/Mac).
-
----
-
-## 4. Comandos útiles
-
-### Docker Compose
-
-```bash
-docker compose up -d --build     # Construye y levanta todo en segundo plano
-docker compose ps                # Estado de los contenedores
-docker compose logs -f           # Logs en tiempo real de todos los servicios
-docker compose logs -f backend   # Solo logs del backend
-docker compose logs -f postgres  # Solo logs de Postgres
-docker compose down              # Detiene y elimina contenedores y red
-docker compose down -v           # Detiene y borra volúmenes (datos de Postgres se pierden)
-docker compose restart backend   # Reinicia solo el backend
+```http
+POST /api/seed/usuarios
+POST /api/seed/productos
 ```
 
-### .NET (ejecución local)
+`POST /api/seed/productos` es idempotente para la semilla estándar: crea los códigos/SKU `PROD-0001` a `PROD-0020` que falten y omite los ya existentes. Una repetición no agrega duplicados. `CreatedCount` indica cuántos productos se añadieron en esa ejecución.
+
+Usuarios de desarrollo:
+
+| Correo | Contraseña |
+| --- | --- |
+| `admin@carrito.com` | `Admin123!` |
+| `juan@carrito.com` | `User123!` |
+| `maria@carrito.com` | `User123!` |
+
+Los endpoints de seed son públicos para facilitar el ejercicio local.
+
+## Endpoints
+
+Salvo login, refresh, health y seed, los endpoints requieren `Authorization: Bearer <accessToken>`.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/api/auth/login` | Valida credenciales y devuelve JWT y refresh token. |
+| `POST` | `/api/auth/refresh` | Renueva tokens. |
+| `POST` | `/api/auth/revoke` | Revoca una sesión. |
+| `POST` | `/api/auth/revoke-all` | Revoca las sesiones del usuario. |
+| `GET` | `/api/products?nombre=&codigo=&categoria=` | Lista y filtra productos. |
+| `GET` | `/api/products/{id}` | Consulta un producto por UUID. |
+| `GET` | `/api/cart` | Obtiene el carrito autenticado. |
+| `POST` | `/api/cart/items` | Agrega un artículo y valida stock. |
+| `PUT` | `/api/cart/items/{productId}` | Actualiza cantidad y valida stock. |
+| `DELETE` | `/api/cart/items/{productId}` | Quita un artículo. |
+| `DELETE` | `/api/cart` | Vacía el carrito. |
+| `POST` | `/api/orders` | Crea una orden a partir del carrito, descuenta stock y vacía el carrito. No requiere body. |
+| `GET` | `/api/orders` | Lista las órdenes del usuario. |
+| `GET` | `/api/orders/{serialId}` | Devuelve el detalle de una orden con sus artículos. |
+| `GET` | `/api/health` | Comprueba el estado de la API y la conexión a la base. |
+
+La orden y el ajuste de stock se ejecutan en una transacción. Si el subtotal supera `$100`, se aplica un descuento del 10%. El backend no procesa pagos ni guarda direcciones de envío.
+
+## CORS y frontend local
+
+La política CORS actual permite los orígenes locales `http://localhost:4200` (Angular local) y `http://localhost:4201` (frontend en Docker). Si cambias puerto u origen, actualiza la política CORS en `api/Program.cs`. El frontend local apunta por defecto a `http://localhost:5000/api/`.
+
+Los Dockerfiles y Compose incluidos son de desarrollo (`dotnet watch` y `ng serve`); no son imágenes de Release.
+
+## Postman
+
+Importa `postman/CarritoCompras.postman_collection.json` y `postman/CarritoCompras.local.postman_environment.json`. Usa el orden de flujo: seed usuarios y productos, login, listar productos, agregar al carrito, crear orden y consultar su detalle. La colección guarda el token, el primer `productId` y el `orderSerialId` de la orden creada.
+
+## Compilar
 
 ```bash
-dotnet restore                   # Restaura paquetes NuGet
-dotnet build                     # Compila el proyecto
-dotnet run                       # Ejecuta la API
-dotnet watch run                 # Ejecuta con recarga automática ante cambios
-dotnet build -c Release          # Compila en modo Release
+cd api
+dotnet restore
+dotnet build
 ```
 
----
-
-## 5. Notas importantes
-
-- **Autenticación:** el filtro JWT no se aplica globalmente. Cada controlador/ruta decide si requiere autenticación mediante `[Authorize]`.
-- **JWT:** la clave secreta, emisor (`carrito-compras-api`), audiencia (`carrito-compras-client`) y expiración (60 minutos) se configuran en `appsettings.json` bajo la sección `Jwt`.
-- **Logging:** Serilog escribe en consola y en archivos rotativos diarios bajo `logs/log-<fecha>.txt` con formato JSON, reteniendo los últimos 7 días.
-- **Swagger:** disponible en la raíz `/` solo en entorno Development, con comentarios XML incluidos para documentar los endpoints.
-- **URLs en minúsculas:** la API está configurada con `LowercaseUrls = true`, por lo que las rutas y Swagger usan paths en minúscula.
-- **Sin migraciones EF:** si necesitas modificar el esquema, edita `docker/postgres/initdb/01-init.sql` y reinicia el volumen de Postgres (`docker compose down -v` y vuelve a levantar).
-
----
-
-## 6. Endpoints principales (referencia rápida)
-
-| Método | Ruta | Descripción | Autenticación |
-|--------|------|-------------|---------------|
-| GET | `/health` | Estado de salud de la API | No |
-| POST | `/api/auth/login` | Inicia sesión y devuelve access/refresh token | No |
-| POST | `/api/auth/refresh` | Renueva el access token usando el refresh token | No |
-| POST | `/api/auth/revoke` | Revoca una sesión | Sí |
-| POST | `/api/auth/revoke-all` | Revoca todas las sesiones de un usuario | Sí |
-
-> Los paths exactos pueden variar según los controladores definidos en `api/Features/Auth/`. Consulta Swagger en `http://localhost:5000/` para la lista completa y actualizada.
+La clave JWT de `appsettings.json` es solo para desarrollo local. En otros entornos configura `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience` y la cadena de conexión mediante variables de entorno o un gestor de secretos.

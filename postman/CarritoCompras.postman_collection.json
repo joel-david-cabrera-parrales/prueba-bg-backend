@@ -1,7 +1,7 @@
 ﻿{
   "info": {
     "name": "CarritoCompras API",
-    "description": "Colección Postman para probar la API de Carrito de Compras (Auth, Seed, Products, Cart, Orders). Usa {{baseUrl}} externo (no contenedor).",
+    "description": "Flujo local: ejecuta primero Seed Usuarios y Seed Productos; después Login, consulta productos, agrega al carrito, crea la orden y consulta el historial/detalle. baseUrl apunta al puerto publicado del backend.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,7 +10,7 @@
     { "key": "refreshToken", "value": "" },
     { "key": "userId", "value": "" },
     { "key": "productId", "value": "" },
-    { "key": "orderSerialId", "value": "1" }
+    { "key": "orderSerialId", "value": "" }
   ],
   "item": [
     {
@@ -23,11 +23,11 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "raw": "{\n  \"email\": \"juan@carrito.com\",\n  \"password\": \"User123!\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
-            "description": "Autentica usuario y devuelve tokens. El test guarda accessToken/refreshToken/userId en el environment."
+            "description": "Autentica el usuario semilla juan@carrito.com. Ejecuta Seed Usuarios antes; el test guarda accessToken/refreshToken/userId en el environment."
           },
           "event": [
             {
@@ -74,7 +74,7 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": { "raw": "{{baseUrl}}/api/auth/revoke", "host": ["{{baseUrl}}"], "path": ["api", "auth", "revoke"] },
-            "description": "Revoca una sesión (requiere JWT)."
+            "description": "Revoca una sesión (requiere JWT). Sustituye el UUID de ejemplo por un sessionId válido."
           }
         },
         {
@@ -103,7 +103,7 @@
             "method": "POST",
             "header": [],
             "url": { "raw": "{{baseUrl}}/api/seed/usuarios", "host": ["{{baseUrl}}"], "path": ["api", "seed", "usuarios"] },
-            "description": "Siembra usuarios de prueba (público). Ejecutar antes del login si la BD está vacía."
+            "description": "Siembra los usuarios de prueba (público e idempotente). Ejecutar antes del login si la BD está vacía."
           }
         },
         {
@@ -112,8 +112,21 @@
             "method": "POST",
             "header": [],
             "url": { "raw": "{{baseUrl}}/api/seed/productos", "host": ["{{baseUrl}}"], "path": ["api", "seed", "productos"] },
-            "description": "Siembra 20 productos de prueba (público)."
-          }
+            "description": "Siembra los productos PROD-0001 a PROD-0020 que falten. Es idempotente: al repetir no duplica SKU/códigos; CreatedCount será 0 si ya existen todos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seed de productos responde 200', function () { pm.response.to.have.status(200); });",
+                  "var result = pm.response.json();",
+                  "pm.test('CreatedCount es un número', function () { pm.expect(result.createdCount).to.be.a('number'); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -136,8 +149,22 @@
                 { "key": "categoria", "value": "" }
               ]
             },
-            "description": "Lista productos con filtros opcionales. Requiere JWT."
-          }
+            "description": "Lista productos con filtros opcionales. Requiere JWT; el test guarda el primer productId para las peticiones de carrito."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listado de productos responde 200', function () { pm.response.to.have.status(200); });",
+                  "var products = pm.response.json();",
+                  "pm.test('La respuesta es una lista', function () { pm.expect(products).to.be.an('array'); });",
+                  "if (Array.isArray(products) && products.length > 0) pm.environment.set('productId', products[0].id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get Product By Id",
@@ -160,8 +187,19 @@
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/api/cart", "host": ["{{baseUrl}}"], "path": ["api", "cart"] },
-            "description": "Obtiene el carrito del usuario autenticado. Requiere JWT."
-          }
+            "description": "Obtiene el carrito del usuario autenticado. Requiere JWT; un carrito aún no creado devuelve 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Carrito existente o todavía vacío', function () { pm.expect([200, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Add Item To Cart",
@@ -174,8 +212,19 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": { "raw": "{{baseUrl}}/api/cart/items", "host": ["{{baseUrl}}"], "path": ["api", "cart", "items"] },
-            "description": "Agrega producto al carrito. Requiere JWT."
-          }
+            "description": "Agrega una unidad al carrito. Requiere JWT; productId se carga desde Get Products."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Artículo agregado al carrito', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update Cart Item Quantity",
@@ -221,8 +270,21 @@
             "method": "POST",
             "header": [],
             "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] },
-            "description": "Crea una orden desde el carrito del usuario autenticado. Requiere JWT. (Sin body)."
-          }
+            "description": "Crea una orden desde el carrito, valida stock, descuenta inventario y vacía el carrito. Requiere JWT; no lleva body. El test guarda orderSerialId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Orden creada', function () { pm.response.to.have.status(201); });",
+                  "var order = pm.response.json();",
+                  "if (order.serialId) pm.environment.set('orderSerialId', order.serialId);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get Orders",
@@ -239,8 +301,21 @@
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/api/orders/{{orderSerialId}}", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{orderSerialId}}"] },
-            "description": "Detalle de una orden por serialId. Requiere JWT."
-          }
+            "description": "Detalle de una orden por serialId numérico. Requiere JWT; usa el valor guardado por Create Order."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Detalle de orden responde 200', function () { pm.response.to.have.status(200); });",
+                  "var order = pm.response.json();",
+                  "pm.test('El detalle incluye artículos', function () { pm.expect(order.items).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
