@@ -4,5 +4,5 @@ namespace api.Features.Auth.Domain.Interfaces;
 
 public record RevokeAllUserSessionsCommand
 {
-    public UserId UserId { get; init; } = UserId.Create(Guid.Empty);
+    public required UserId UserId { get; init; }
 }

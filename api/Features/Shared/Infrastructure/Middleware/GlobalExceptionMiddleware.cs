@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using api.Features.Auth.Domain.Exceptions;
 using api.Features.Shared.Infrastructure.Responses;
 using Serilog;
 
@@ -21,6 +22,23 @@ public class GlobalExceptionMiddleware
         try
         {
             await _next(context);
+        }
+        catch (DomainException ex)
+        {
+            _logger.LogWarning(ex, "Excepción de dominio en {Path} {Method}", context.Request.Path, context.Request.Method);
+
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
+
+            var response = new ApiResponse(false, null, ex.Message, (int)HttpStatusCode.BadRequest);
+
+            var options = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                WriteIndented = true
+            };
+
+            await context.Response.WriteAsync(JsonSerializer.Serialize(response, options));
         }
         catch (Exception ex)
         {
