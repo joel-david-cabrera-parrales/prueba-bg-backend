@@ -93,6 +93,10 @@ try
     builder.Services.AddScoped<RefreshSessionUseCaseContract, RefreshSessionUseCaseImpl>();
     builder.Services.AddScoped<RevokeSessionUseCaseContract, RevokeSessionUseCaseImpl>();
     builder.Services.AddScoped<RevokeAllUserSessionsUseCaseContract, RevokeAllUserSessionsUseCaseImpl>();
+    builder.Services.AddScoped<SeedUserUseCase, SeedUserUseCaseImpl>();
+
+    // Auth application services
+    builder.Services.AddScoped<SeedApplicationServiceBase, SeedApplicationService>();
 
     // Auth application service
     builder.Services.AddScoped<AuthApplicationServiceBase, AuthApplicationService>();
