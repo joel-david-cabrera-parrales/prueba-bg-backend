@@ -127,6 +127,10 @@ try
     // Sales services
     builder.Services.AddScoped<IProductDataSourceContract, ProductDataSourcePostgres>();
     builder.Services.AddScoped<IProductRepository, EfProductRepository>();
+    builder.Services.AddScoped<ICartDataSourceContract, CartDataSourcePostgres>();
+    builder.Services.AddScoped<ICartRepository, EfCartRepository>();
+    builder.Services.AddScoped<IOrderDataSourceContract, OrderDataSourcePostgres>();
+    builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
     builder.Services.AddScoped<SeedProductsUseCaseContract, SeedProductsUseCaseImpl>();
     builder.Services.AddScoped<ISalesApplicationServiceBase, api.Features.Sales.Application.Services.SeedApplicationService>();
 
