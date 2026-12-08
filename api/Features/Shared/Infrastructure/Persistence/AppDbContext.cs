@@ -68,6 +68,10 @@ public class AppDbContext : DbContext
             entity.HasIndex(c => c.Id).IsUnique();
             entity.Property(c => c.Id).IsRequired();
             entity.Property(c => c.UserId).IsRequired().HasMaxLength(256);
+            entity.HasMany(c => c.Items)
+                .WithOne()
+                .HasForeignKey(item => item.CartSerialId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<CartItemOrmEntity>(entity =>

@@ -11,7 +11,8 @@ public static class CartOrmMapper
         Id = domain.Id,
         UserId = domain.UserId,
         CreatedAt = domain.CreatedAt,
-        UpdatedAt = domain.UpdatedAt
+        UpdatedAt = domain.UpdatedAt,
+        Items = domain.Items.Select(CartItemOrmMapper.ToOrmEntity).ToList(),
     };
 
     public static Cart ToDomain(CartOrmEntity orm, IEnumerable<CartItem>? items = null) => Cart.FromPersistence(

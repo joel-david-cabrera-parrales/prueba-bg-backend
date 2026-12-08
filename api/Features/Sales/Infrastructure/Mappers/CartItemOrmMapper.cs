@@ -16,6 +16,15 @@ public static class CartItemOrmMapper
         Subtotal = domain.Subtotal.Amount
     };
 
+    public static void UpdateOrmEntity(CartItem domain, CartItemOrmEntity orm)
+    {
+        orm.ProductId = domain.ProductId;
+        orm.ProductName = domain.ProductName;
+        orm.Quantity = domain.Quantity.Value;
+        orm.UnitPrice = domain.UnitPrice.Amount;
+        orm.Subtotal = domain.Subtotal.Amount;
+    }
+
     public static CartItem ToDomain(CartItemOrmEntity orm) => CartItem.FromPersistence(
         new SerialId(orm.SerialId),
         orm.Id,

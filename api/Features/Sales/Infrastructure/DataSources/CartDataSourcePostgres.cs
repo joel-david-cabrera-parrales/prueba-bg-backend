@@ -23,11 +23,12 @@ public class CartDataSourcePostgres : ICartDataSourceContract
 
     public async Task<Cart?> GetByUserIdAsync(string userId, CancellationToken ct = default)
     {
-        var orm = await Db.Carts.FirstOrDefaultAsync(x => x.UserId == userId, ct);
+        var orm = await Db.Carts
+            .Include(cart => cart.Items)
+            .FirstOrDefaultAsync(cart => cart.UserId == userId, ct);
         if (orm is null) return null;
 
-        var itemOrms = await Db.CartItems.Where(x => x.CartSerialId == orm.SerialId).ToListAsync(ct);
-        var items = itemOrms.Select(CartItemOrmMapper.ToDomain).ToList();
+        var items = orm.Items.Select(CartItemOrmMapper.ToDomain).ToList();
         return CartOrmMapper.ToDomain(orm, items);
     }
 
@@ -40,10 +41,33 @@ public class CartDataSourcePostgres : ICartDataSourceContract
     public async Task UpdateAsync(Cart cart, CancellationToken ct = default)
     {
         if (cart.SerialId is null) return;
-        var orm = await Db.Carts.FirstOrDefaultAsync(x => x.SerialId == cart.SerialId.Value, ct);
+        var orm = await Db.Carts
+            .Include(existingCart => existingCart.Items)
+            .FirstOrDefaultAsync(existingCart => existingCart.SerialId == cart.SerialId.Value, ct);
         if (orm is null) return;
+
         orm.UserId = cart.UserId;
         orm.UpdatedAt = DateTime.UtcNow;
-        Db.Carts.Update(orm);
+
+        var domainItemsById = cart.Items.ToDictionary(item => item.Id);
+        foreach (var existingItem in orm.Items.ToList())
+        {
+            if (!domainItemsById.Remove(existingItem.Id, out var domainItem))
+            {
+                Db.CartItems.Remove(existingItem);
+                orm.Items.Remove(existingItem);
+                continue;
+            }
+
+            CartItemOrmMapper.UpdateOrmEntity(domainItem, existingItem);
+        }
+
+        foreach (var domainItem in domainItemsById.Values)
+        {
+            var newItem = CartItemOrmMapper.ToOrmEntity(domainItem);
+            newItem.CartSerialId = orm.SerialId;
+            orm.Items.Add(newItem);
+            Db.CartItems.Add(newItem);
+        }
     }
 }
