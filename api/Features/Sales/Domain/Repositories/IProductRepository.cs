@@ -1,0 +1,13 @@
+namespace api.Features.Sales.Domain.Repositories;
+
+using api.Features.Sales.Domain.Entities;
+using api.Features.Sales.Domain.ValueObjects;
+
+public interface IProductRepository
+{
+    Task<Product?> GetBySerialIdAsync(SerialId serialId, CancellationToken ct = default);
+    Task<Product?> GetByProductIdAsync(ProductId id, CancellationToken ct = default);
+    Task<IEnumerable<Product>> GetAllAsync(CancellationToken ct = default);
+    Task AddAsync(Product product, CancellationToken ct = default);
+    Task UpdateAsync(Product product, CancellationToken ct = default);
+}

@@ -29,6 +29,13 @@ using api.Features.Health.Domain.UseCases;
 using api.Features.Health.Application.Contracts;
 using api.Features.Health.Application.Services;
 using api.Features.Health.Infrastructure.Repositories;
+using api.Features.Sales.Application.Services;
+using api.Features.Sales.Application.UseCases;
+using api.Features.Sales.Domain.DataSources;
+using api.Features.Sales.Domain.Repositories;
+using api.Features.Sales.Domain.UseCases;
+using api.Features.Sales.Infrastructure.DataSources;
+using api.Features.Sales.Infrastructure.Repositories;
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(new ConfigurationBuilder()
@@ -87,6 +94,7 @@ try
 
     // Transaction context
     builder.Services.AddScoped<TransactionContextContract, TransactionContext>();
+    builder.Services.AddScoped<TransactionContext, TransactionContext>();
 
     // Data sources
     builder.Services.AddScoped<SessionDataSourceContract, SessionDataSourcePostgres>();
@@ -105,7 +113,7 @@ try
     builder.Services.AddScoped<GetUserByGuidUseCase, GetUserByGuidUseCaseImpl>();
 
     // Auth application services
-    builder.Services.AddScoped<SeedApplicationServiceBase, SeedApplicationService>();
+    builder.Services.AddScoped<SeedApplicationServiceBase, api.Features.Auth.Application.Services.SeedApplicationService>();
 
     // Auth application service
     builder.Services.AddScoped<AuthApplicationServiceBase, AuthApplicationService>();
@@ -114,6 +122,12 @@ try
     builder.Services.AddScoped<IHealthRepository, EfHealthRepository>();
     builder.Services.AddScoped<HealthCheckUseCase, HealthCheckUseCaseImpl>();
     builder.Services.AddScoped<HealthApplicationServiceBase, HealthApplicationService>();
+
+    // Sales services
+    builder.Services.AddScoped<IProductDataSourceContract, ProductDataSourcePostgres>();
+    builder.Services.AddScoped<IProductRepository, EfProductRepository>();
+    builder.Services.AddScoped<SeedProductsUseCaseContract, SeedProductsUseCaseImpl>();
+    builder.Services.AddScoped<ISalesApplicationServiceBase, api.Features.Sales.Application.Services.SeedApplicationService>();
 
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();

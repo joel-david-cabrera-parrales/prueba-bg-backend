@@ -5,8 +5,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- Tabla Users (SerialId es el primero y se usa en relaciones)
 -- ============================================
 CREATE TABLE IF NOT EXISTS "Users" (
-    "SerialId" SERIAL UNIQUE,
-    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "SerialId" SERIAL PRIMARY KEY,
+    "Id" UUID DEFAULT gen_random_uuid(),
     "Email" VARCHAR(256) NOT NULL UNIQUE,
     "PasswordHash" VARCHAR(256) NOT NULL,
     "IsActive" BOOLEAN NOT NULL DEFAULT TRUE,
@@ -20,8 +20,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS IX_Users_Email ON "Users" ("Email");
 -- Tabla Sessions (FK a Users.SerialId)
 -- ============================================
 CREATE TABLE IF NOT EXISTS "Sessions" (
-    "SerialId" SERIAL UNIQUE,
-    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "SerialId" SERIAL PRIMARY KEY,
+    "Id" UUID DEFAULT gen_random_uuid(),
     "UserId" INTEGER NOT NULL,
     "AccessToken" VARCHAR(500) NOT NULL,
     "RefreshToken" VARCHAR(500) NOT NULL,
@@ -39,24 +39,31 @@ CREATE UNIQUE INDEX IF NOT EXISTS IX_Sessions_RefreshToken ON "Sessions" ("Refre
 -- Tabla Products
 -- ============================================
 CREATE TABLE IF NOT EXISTS "Products" (
-    "SerialId" SERIAL UNIQUE,
-    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "SerialId" SERIAL PRIMARY KEY,
+    "Id" UUID DEFAULT gen_random_uuid(),
+    "Sku" VARCHAR(64) NOT NULL DEFAULT '',
     "Name" VARCHAR(256) NOT NULL,
     "Code" VARCHAR(64) NOT NULL UNIQUE,
     "Category" VARCHAR(128),
     "Description" TEXT,
     "Price" DECIMAL(18,2) NOT NULL,
     "Stock" INT NOT NULL DEFAULT 0,
+    "Foto" VARCHAR(500),
     "IsActive" BOOLEAN NOT NULL DEFAULT TRUE,
-    "CreatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "CreatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "UpdatedAt" TIMESTAMP WITH TIME ZONE
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS IX_Products_Sku ON "Products" ("Sku");
+CREATE INDEX IF NOT EXISTS IX_Products_Category ON "Products" ("Category");
+CREATE INDEX IF NOT EXISTS IX_Products_IsActive ON "Products" ("IsActive");
 
 -- ============================================
 -- Tabla CartItems (FK a Users.SerialId y Products.SerialId)
 -- ============================================
 CREATE TABLE IF NOT EXISTS "CartItems" (
-    "SerialId" SERIAL UNIQUE,
-    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "SerialId" SERIAL PRIMARY KEY,
+    "Id" UUID DEFAULT gen_random_uuid(),
     "UserId" INTEGER NOT NULL,
     "ProductId" INTEGER NOT NULL,
     "Quantity" INT NOT NULL DEFAULT 1,
@@ -72,8 +79,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS IX_CartItems_UserProduct ON "CartItems" ("User
 -- Tabla Orders (FK a Users.SerialId)
 -- ============================================
 CREATE TABLE IF NOT EXISTS "Orders" (
-    "SerialId" SERIAL UNIQUE,
-    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "SerialId" SERIAL PRIMARY KEY,
+    "Id" UUID DEFAULT gen_random_uuid(),
     "UserId" INTEGER NOT NULL,
     "OrderDate" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "Subtotal" DECIMAL(18,2) NOT NULL DEFAULT 0,
@@ -88,8 +95,8 @@ CREATE TABLE IF NOT EXISTS "Orders" (
 -- Tabla OrderItems (FK a Orders.SerialId y Products.SerialId)
 -- ============================================
 CREATE TABLE IF NOT EXISTS "OrderItems" (
-    "SerialId" SERIAL UNIQUE,
-    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "SerialId" SERIAL PRIMARY KEY,
+    "Id" UUID DEFAULT gen_random_uuid(),
     "OrderId" INTEGER NOT NULL,
     "ProductId" INTEGER NOT NULL,
     "Quantity" INT NOT NULL DEFAULT 1,
