@@ -59,6 +59,17 @@ try
 
     builder.Host.UseSerilog();
 
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("Frontend", policy =>
+        {
+            policy
+                .WithOrigins("http://localhost:4200", "http://localhost:4201")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+    });
+
     // Add services to the container.
     builder.Services.AddControllers(options =>
     {
@@ -214,6 +225,7 @@ try
     app.UseGlobalExceptionHandler();
 
     app.UseRouting();
+    app.UseCors("Frontend");
 
     app.UseAuthorization();
 
