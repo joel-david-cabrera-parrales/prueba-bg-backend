@@ -58,8 +58,8 @@ try
     // Token service (contrato + adaptador JWT)
     builder.Services.AddScoped<TokenServiceBase, JwtTokenAdapter>();
 
-    // Password hasher (contrato + adaptador BCrypt)
-    builder.Services.AddScoped<PasswordHasherBase, BcryptPasswordHasherAdapter>();
+    // Password hasher (contrato + adaptador BCrypt) - Shared
+    builder.Services.AddScoped<api.Features.Shared.Domain.Contracts.PasswordHasherBase, BcryptPasswordHasherAdapter>();
 
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();
