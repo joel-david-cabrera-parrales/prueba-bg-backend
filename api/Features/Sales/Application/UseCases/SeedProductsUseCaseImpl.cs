@@ -2,7 +2,8 @@ namespace api.Features.Sales.Application.UseCases;
 
 using api.Features.Sales.Domain.DataSources;
 using api.Features.Sales.Domain.Entities;
-using api.Features.Sales.Domain.Interfaces;
+using api.Features.Sales.Domain.Interfaces.Commands;
+using api.Features.Sales.Domain.Interfaces.Results;
 using api.Features.Sales.Domain.UseCases;
 using api.Features.Sales.Domain.ValueObjects;
 

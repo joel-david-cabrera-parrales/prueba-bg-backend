@@ -1,0 +1,64 @@
+namespace api.Features.Sales.Application.Services;
+
+using api.Features.Auth.Domain.UseCases;
+using api.Features.Sales.Domain.Interfaces.Commands;
+using api.Features.Sales.Domain.Interfaces.Results;
+using api.Features.Sales.Domain.UseCases;
+using api.Features.Shared.Domain.Contracts;
+
+public class OrderApplicationService : IOrderApplicationServiceBase
+{
+    private readonly GetUserByGuidUseCase _validateUserUseCase;
+    private readonly GetCartUseCaseContract _getCartUseCase;
+    private readonly ValidateStockUseCaseContract _validateStockUseCase;
+    private readonly CreateOrderUseCaseContract _createOrderUseCase;
+    private readonly DecreaseStockUseCaseContract _decreaseStockUseCase;
+    private readonly ClearCartUseCaseContract _clearCartUseCase;
+    private readonly UnitOfWork _unitOfWork;
+
+    public OrderApplicationService(
+        GetUserByGuidUseCase validateUserUseCase,
+        GetCartUseCaseContract getCartUseCase,
+        ValidateStockUseCaseContract validateStockUseCase,
+        CreateOrderUseCaseContract createOrderUseCase,
+        DecreaseStockUseCaseContract decreaseStockUseCase,
+        ClearCartUseCaseContract clearCartUseCase,
+        UnitOfWork unitOfWork)
+    {
+        _validateUserUseCase = validateUserUseCase;
+        _getCartUseCase = getCartUseCase;
+        _validateStockUseCase = validateStockUseCase;
+        _createOrderUseCase = createOrderUseCase;
+        _decreaseStockUseCase = decreaseStockUseCase;
+        _clearCartUseCase = clearCartUseCase;
+        _unitOfWork = unitOfWork;
+    }
+
+    public override async Task<CreateOrderResult> CreateOrderAsync(CreateOrderCommand command, CancellationToken ct = default)
+    {
+        return await _unitOfWork.ExecuteAsync(async () =>
+        {
+            // Paso 0: Validar que el usuario autenticado exista (caso de uso compartido de Auth)
+            var user = await _validateUserUseCase.ExecuteAsync(command.UserId.Value, ct);
+            if (user is null)
+                throw new InvalidOperationException($"El usuario con ID {command.UserId.Value} no existe.");
+
+            // Paso 1: Obtener carrito del usuario autenticado
+            var cartResult = await _getCartUseCase.ExecuteAsync(new GetCartCommand(command.UserId), ct);
+
+            // Paso 2: Validar stock disponible para cada ítem
+            var stockResult = await _validateStockUseCase.ExecuteAsync(new ValidateStockCommand(command.Items), ct);
+
+            // Paso 3: Crear la orden y sus ítems
+            var orderResult = await _createOrderUseCase.ExecuteAsync(command, ct);
+
+            // Paso 4: Disminuir stock de los productos comprados
+            await _decreaseStockUseCase.ExecuteAsync(new DecreaseStockCommand(command.Items), ct);
+
+            // Paso 5: Vaciar carrito del usuario
+            await _clearCartUseCase.ExecuteAsync(new ClearCartCommand(command.UserId), ct);
+
+            return orderResult;
+        }, ct);
+    }
+}

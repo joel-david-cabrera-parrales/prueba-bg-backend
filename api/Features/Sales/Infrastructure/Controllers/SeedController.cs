@@ -1,7 +1,8 @@
 namespace api.Features.Sales.Infrastructure.Controllers;
 
 using api.Features.Sales.Application.Services;
-using api.Features.Sales.Domain.Interfaces;
+using api.Features.Sales.Domain.Interfaces.Commands;
+using api.Features.Sales.Domain.Interfaces.Results;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]

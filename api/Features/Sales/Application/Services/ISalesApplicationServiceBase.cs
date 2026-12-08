@@ -1,6 +1,7 @@
 namespace api.Features.Sales.Application.Services;
 
-using api.Features.Sales.Domain.Interfaces;
+using api.Features.Sales.Domain.Interfaces.Commands;
+using api.Features.Sales.Domain.Interfaces.Results;
 
 public abstract class ISalesApplicationServiceBase
 {
