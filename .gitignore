@@ -23,3 +23,5 @@ project.lock.json
 packages/
 Thumbs.db
 .DS_Store
+
+prueba.md

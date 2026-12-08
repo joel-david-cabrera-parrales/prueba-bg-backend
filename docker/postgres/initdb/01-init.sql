@@ -1,8 +1,11 @@
 -- Extensión para generar UUIDs en PostgreSQL
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Tabla Users (coincide con UserOrmEntity de EF Core - nombres con comillas para preservar PascalCase)
+-- ============================================
+-- Tabla Users (SerialId es el primero y se usa en relaciones)
+-- ============================================
 CREATE TABLE IF NOT EXISTS "Users" (
+    "SerialId" SERIAL UNIQUE,
     "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     "Email" VARCHAR(256) NOT NULL UNIQUE,
     "PasswordHash" VARCHAR(256) NOT NULL,
@@ -11,22 +14,87 @@ CREATE TABLE IF NOT EXISTS "Users" (
     "UpdatedAt" TIMESTAMP WITH TIME ZONE
 );
 
--- Índice único en Email (coincide con AppDbContext.OnModelCreating)
 CREATE UNIQUE INDEX IF NOT EXISTS IX_Users_Email ON "Users" ("Email");
 
--- Tabla Sessions (coincide con SessionOrmEntity de EF Core - nombres con comillas para preservar PascalCase)
+-- ============================================
+-- Tabla Sessions (FK a Users.SerialId)
+-- ============================================
 CREATE TABLE IF NOT EXISTS "Sessions" (
+    "SerialId" SERIAL UNIQUE,
     "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    "UserId" UUID NOT NULL,
+    "UserId" INTEGER NOT NULL,
     "AccessToken" VARCHAR(500) NOT NULL,
     "RefreshToken" VARCHAR(500) NOT NULL,
     "CreatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "ExpiresAt" TIMESTAMP WITH TIME ZONE NOT NULL,
     "IsRevoked" BOOLEAN NOT NULL DEFAULT FALSE,
     "RevokedAt" TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT "FK_Sessions_Users" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id")
+    CONSTRAINT "FK_Sessions_Users" FOREIGN KEY ("UserId") REFERENCES "Users" ("SerialId")
 );
 
--- Índices (coincide con AppDbContext.OnModelCreating)
 CREATE INDEX IF NOT EXISTS IX_Sessions_UserId ON "Sessions" ("UserId");
 CREATE UNIQUE INDEX IF NOT EXISTS IX_Sessions_RefreshToken ON "Sessions" ("RefreshToken");
+
+-- ============================================
+-- Tabla Products
+-- ============================================
+CREATE TABLE IF NOT EXISTS "Products" (
+    "SerialId" SERIAL UNIQUE,
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "Name" VARCHAR(256) NOT NULL,
+    "Code" VARCHAR(64) NOT NULL UNIQUE,
+    "Category" VARCHAR(128),
+    "Description" TEXT,
+    "Price" DECIMAL(18,2) NOT NULL,
+    "Stock" INT NOT NULL DEFAULT 0,
+    "IsActive" BOOLEAN NOT NULL DEFAULT TRUE,
+    "CreatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================
+-- Tabla CartItems (FK a Users.SerialId y Products.SerialId)
+-- ============================================
+CREATE TABLE IF NOT EXISTS "CartItems" (
+    "SerialId" SERIAL UNIQUE,
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "UserId" INTEGER NOT NULL,
+    "ProductId" INTEGER NOT NULL,
+    "Quantity" INT NOT NULL DEFAULT 1,
+    "CreatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "UpdatedAt" TIMESTAMP WITH TIME ZONE,
+    CONSTRAINT "FK_CartItems_Users" FOREIGN KEY ("UserId") REFERENCES "Users" ("SerialId"),
+    CONSTRAINT "FK_CartItems_Products" FOREIGN KEY ("ProductId") REFERENCES "Products" ("SerialId")
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS IX_CartItems_UserProduct ON "CartItems" ("UserId", "ProductId");
+
+-- ============================================
+-- Tabla Orders (FK a Users.SerialId)
+-- ============================================
+CREATE TABLE IF NOT EXISTS "Orders" (
+    "SerialId" SERIAL UNIQUE,
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "UserId" INTEGER NOT NULL,
+    "OrderDate" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "Subtotal" DECIMAL(18,2) NOT NULL DEFAULT 0,
+    "Discount" DECIMAL(18,2) NOT NULL DEFAULT 0,
+    "Total" DECIMAL(18,2) NOT NULL DEFAULT 0,
+    "Status" VARCHAR(32) NOT NULL DEFAULT 'Completed',
+    "CreatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "FK_Orders_Users" FOREIGN KEY ("UserId") REFERENCES "Users" ("SerialId")
+);
+
+-- ============================================
+-- Tabla OrderItems (FK a Orders.SerialId y Products.SerialId)
+-- ============================================
+CREATE TABLE IF NOT EXISTS "OrderItems" (
+    "SerialId" SERIAL UNIQUE,
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "OrderId" INTEGER NOT NULL,
+    "ProductId" INTEGER NOT NULL,
+    "Quantity" INT NOT NULL DEFAULT 1,
+    "UnitPrice" DECIMAL(18,2) NOT NULL,
+    "Subtotal" DECIMAL(18,2) NOT NULL,
+    CONSTRAINT "FK_OrderItems_Orders" FOREIGN KEY ("OrderId") REFERENCES "Orders" ("SerialId"),
+    CONSTRAINT "FK_OrderItems_Products" FOREIGN KEY ("ProductId") REFERENCES "Products" ("SerialId")
+);
