@@ -9,11 +9,11 @@ public interface ISessionRepository
 {
     Task<Session?> GetByIdAsync(SessionId sessionId, CancellationToken ct = default);
     Task<IEnumerable<Session>> GetAllAsync(CancellationToken ct = default);
-    Task<Session?> GetActiveByUserIdAsync(UserId userId, CancellationToken ct = default);
-    Task<IEnumerable<Session>> GetActiveSessionsByUserIdAsync(UserId userId, CancellationToken ct = default);
+    Task<Session?> GetActiveByUserIdAsync(int userSerialId, CancellationToken ct = default);
+    Task<IEnumerable<Session>> GetActiveSessionsByUserIdAsync(int userSerialId, CancellationToken ct = default);
     Task<Session> AddAsync(Session session, CancellationToken ct = default);
     Task<Session> UpdateAsync(Session session, CancellationToken ct = default);
     Task DeleteAsync(SessionId sessionId, CancellationToken ct = default);
     Task<bool> ExistsAsync(SessionId sessionId, CancellationToken ct = default);
-    Task<int> CountActiveByUserIdAsync(UserId userId, CancellationToken ct = default);
+    Task<int> CountActiveByUserIdAsync(int userSerialId, CancellationToken ct = default);
 }

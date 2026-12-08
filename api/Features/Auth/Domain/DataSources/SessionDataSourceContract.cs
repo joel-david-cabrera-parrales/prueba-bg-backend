@@ -10,9 +10,7 @@ public abstract class SessionDataSourceContract
     public abstract Task SaveAsync(Session session, CancellationToken ct = default);
     public abstract Task<IEnumerable<Session>> GetAllAsync(CancellationToken ct = default);
     public abstract Task<Session?> FindByIdAsync(SessionId sessionId, CancellationToken ct = default);
-    public abstract Task<IEnumerable<Session>> FindActiveByUserIdAsync(UserId userId, CancellationToken ct = default);
+    public abstract Task<IEnumerable<Session>> FindActiveByUserIdAsync(int userSerialId, CancellationToken ct = default);
     public abstract Task<Session?> FindByRefreshTokenAsync(string refreshToken, CancellationToken ct = default);
-    public abstract Task RevokeAllByUserIdAsync(UserId userId, CancellationToken ct = default);
     public abstract Task<int> DeleteExpiredAsync(CancellationToken ct = default);
-    public abstract Task<bool> ExistsByUserIdAndDeviceAsync(UserId userId, string deviceFingerprint, CancellationToken ct = default);
 }

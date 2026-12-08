@@ -21,6 +21,8 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(u => u.Id);
             entity.HasIndex(u => u.Email).IsUnique();
+            entity.HasIndex(u => u.SerialId).IsUnique();
+            entity.Property(u => u.SerialId).ValueGeneratedOnAdd();
             entity.Property(u => u.Email).IsRequired().HasMaxLength(256);
             entity.Property(u => u.PasswordHash).IsRequired().HasMaxLength(256);
         });
@@ -28,8 +30,11 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<SessionOrmEntity>(entity =>
         {
             entity.HasKey(s => s.Id);
+            entity.HasIndex(s => s.SerialId).IsUnique();
             entity.HasIndex(s => s.UserId);
             entity.HasIndex(s => s.RefreshToken).IsUnique();
+            entity.Property(s => s.SerialId).ValueGeneratedOnAdd();
+            entity.Property(s => s.UserId).IsRequired();
             entity.Property(s => s.AccessToken).IsRequired().HasMaxLength(500);
             entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(500);
         });

@@ -5,10 +5,10 @@ namespace api.Features.Auth.Domain.Events;
 public sealed record SessionCreated
 {
     public SessionId SessionId { get; }
-    public UserId UserId { get; }
+    public int UserId { get; }
     public DateTime OccurredAt { get; }
 
-    public SessionCreated(SessionId sessionId, UserId userId)
+    public SessionCreated(SessionId sessionId, int userId)
     {
         SessionId = sessionId;
         UserId = userId;

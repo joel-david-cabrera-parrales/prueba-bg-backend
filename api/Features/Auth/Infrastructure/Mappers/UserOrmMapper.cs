@@ -11,6 +11,7 @@ public static class UserOrmMapper
         return new UserOrmEntity
         {
             Id = user.Id.Value,
+            SerialId = user.SerialId,
             Email = user.Email.Value,
             PasswordHash = user.PasswordHash.Value,
             IsActive = user.IsActive,
@@ -23,6 +24,7 @@ public static class UserOrmMapper
     {
         return new User(
             UserId.Create(ormEntity.Id),
+            ormEntity.SerialId,
             Email.Create(ormEntity.Email),
             PasswordHash.Create(ormEntity.PasswordHash),
             ormEntity.IsActive,

@@ -5,6 +5,7 @@ namespace api.Features.Auth.Domain.Entities;
 public sealed class User
 {
     public UserId Id { get; private set; }
+    public int SerialId { get; private set; }
     public Email Email { get; private set; }
     public PasswordHash PasswordHash { get; private set; }
     public bool IsActive { get; private set; }
@@ -14,6 +15,7 @@ public sealed class User
     private User()
     {
         Id = UserId.CreateNew();
+        SerialId = 0;
         Email = Email.Create(string.Empty);
         PasswordHash = PasswordHash.Create(string.Empty);
     }
@@ -21,15 +23,17 @@ public sealed class User
     private User(UserId id, Email email, PasswordHash passwordHash, bool isActive = true)
     {
         Id = id;
+        SerialId = 0;
         Email = email;
         PasswordHash = passwordHash;
         IsActive = isActive;
         CreatedAt = DateTime.UtcNow;
     }
 
-    internal User(UserId id, Email email, PasswordHash passwordHash, bool isActive, DateTime createdAt, DateTime? updatedAt)
+    internal User(UserId id, int serialId, Email email, PasswordHash passwordHash, bool isActive, DateTime createdAt, DateTime? updatedAt)
     {
         Id = id;
+        SerialId = serialId;
         Email = email;
         PasswordHash = passwordHash;
         IsActive = isActive;

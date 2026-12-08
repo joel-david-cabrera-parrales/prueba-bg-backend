@@ -14,13 +14,16 @@ namespace api.Features.Auth.Application.UseCases;
 public class RefreshSessionUseCaseImpl : RefreshSessionUseCaseContract
 {
     private readonly ISessionRepository _sessionRepository;
+    private readonly IUserRepository _userRepository;
     private readonly TokenServiceBase _tokenService;
 
     public RefreshSessionUseCaseImpl(
         ISessionRepository sessionRepository,
+        IUserRepository userRepository,
         TokenServiceBase tokenService)
     {
         _sessionRepository = sessionRepository;
+        _userRepository = userRepository;
         _tokenService = tokenService;
     }
 
@@ -37,7 +40,7 @@ public class RefreshSessionUseCaseImpl : RefreshSessionUseCaseContract
             throw new SessionNotFoundException(session.Id);
         }
 
-        var newAccessToken = _tokenService.GenerateToken(session.UserId.Value.ToString());
+        var newAccessToken = _tokenService.GenerateToken(session.UserId.ToString());
         var newRefreshToken = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
 
         session.RefreshTokens(
@@ -47,12 +50,15 @@ public class RefreshSessionUseCaseImpl : RefreshSessionUseCaseContract
 
         var updatedSession = await _sessionRepository.UpdateAsync(session, ct);
 
+        var user = await _userRepository.GetUserBySerialIdAsync(updatedSession.UserId, ct)
+            ?? throw new UserNotFoundException($"No se encontró el usuario con identificador {updatedSession.UserId}.");
+
         return new RefreshSessionResult
         {
             AccessToken = updatedSession.AccessToken.Value,
             RefreshToken = updatedSession.RefreshToken.Value,
             ExpiresAt = updatedSession.ExpiresAt,
-            UserId = updatedSession.UserId
+            UserId = user.Id
         };
     }
 

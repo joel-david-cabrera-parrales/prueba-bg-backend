@@ -5,7 +5,8 @@ namespace api.Features.Auth.Domain.Entities;
 public sealed class Session
 {
     public SessionId Id { get; private set; }
-    public UserId UserId { get; private set; }
+    public int SerialId { get; private set; }
+    public int UserId { get; private set; }
     public AccessToken AccessToken { get; private set; }
     public RefreshToken RefreshToken { get; private set; }
     public DateTime ExpiresAt { get; private set; }
@@ -16,14 +17,16 @@ public sealed class Session
     private Session()
     {
         Id = SessionId.CreateNew();
-        UserId = UserId.CreateNew();
+        SerialId = 0;
+        UserId = 0;
         AccessToken = AccessToken.Create(string.Empty);
         RefreshToken = RefreshToken.Create(string.Empty);
     }
 
-    private Session(SessionId id, UserId userId, AccessToken accessToken, RefreshToken refreshToken, DateTime expiresAt)
+    private Session(SessionId id, int serialId, int userId, AccessToken accessToken, RefreshToken refreshToken, DateTime expiresAt)
     {
         Id = id;
+        SerialId = serialId;
         UserId = userId;
         AccessToken = accessToken;
         RefreshToken = refreshToken;
@@ -32,9 +35,10 @@ public sealed class Session
         CreatedAt = DateTime.UtcNow;
     }
 
-    internal Session(SessionId id, UserId userId, AccessToken accessToken, RefreshToken refreshToken, DateTime expiresAt, bool isRevoked, DateTime createdAt, DateTime? revokedAt)
+    internal Session(SessionId id, int serialId, int userId, AccessToken accessToken, RefreshToken refreshToken, DateTime expiresAt, bool isRevoked, DateTime createdAt, DateTime? revokedAt)
     {
         Id = id;
+        SerialId = serialId;
         UserId = userId;
         AccessToken = accessToken;
         RefreshToken = refreshToken;
@@ -44,10 +48,10 @@ public sealed class Session
         RevokedAt = revokedAt;
     }
 
-    public static Session Create(SessionId id, UserId userId, AccessToken accessToken, RefreshToken refreshToken, TimeSpan expiration)
+    public static Session Create(SessionId id, int serialId, int userId, AccessToken accessToken, RefreshToken refreshToken, TimeSpan expiration)
     {
         var expiresAt = DateTime.UtcNow.Add(expiration);
-        return new Session(id, userId, accessToken, refreshToken, expiresAt);
+        return new Session(id, serialId, userId, accessToken, refreshToken, expiresAt);
     }
 
     public void Revoke()

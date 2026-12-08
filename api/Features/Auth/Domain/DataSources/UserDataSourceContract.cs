@@ -12,4 +12,6 @@ public abstract class UserDataSourceContract
     public abstract Task<bool> ExistsByEmailAsync(Email email, CancellationToken ct = default);
     public abstract Task<User> AddAsync(User user, CancellationToken ct = default);
     public abstract Task<User> UpdateAsync(User user, CancellationToken ct = default);
+    public abstract Task<User?> GetUserByGuidAsync(Guid guid, CancellationToken ct = default);
+    public abstract Task<User?> GetUserBySerialIdAsync(int serialId, CancellationToken ct = default);
 }

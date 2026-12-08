@@ -100,6 +100,7 @@ try
     builder.Services.AddScoped<RevokeSessionUseCaseContract, RevokeSessionUseCaseImpl>();
     builder.Services.AddScoped<RevokeAllUserSessionsUseCaseContract, RevokeAllUserSessionsUseCaseImpl>();
     builder.Services.AddScoped<SeedUserUseCase, SeedUserUseCaseImpl>();
+    builder.Services.AddScoped<GetUserByGuidUseCase, GetUserByGuidUseCaseImpl>();
 
     // Auth application services
     builder.Services.AddScoped<SeedApplicationServiceBase, SeedApplicationService>();

@@ -51,12 +51,12 @@ public class SessionDataSourcePostgres : SessionDataSourceContract
         return entity is null ? null : SessionOrmMapper.ToDomain(entity);
     }
 
-    public override async Task<IEnumerable<Session>> FindActiveByUserIdAsync(UserId userId, CancellationToken ct = default)
+    public override async Task<IEnumerable<Session>> FindActiveByUserIdAsync(int userSerialId, CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
         var repo = GetRepo();
         var entities = await repo
-            .Where(s => s.UserId == userId.Value && !s.IsRevoked && s.ExpiresAt > now)
+            .Where(s => s.UserId == userSerialId && !s.IsRevoked && s.ExpiresAt > now)
             .ToListAsync(ct);
         return entities.Select(SessionOrmMapper.ToDomain);
     }
@@ -66,17 +66,6 @@ public class SessionDataSourcePostgres : SessionDataSourceContract
         var repo = GetRepo();
         var entity = await repo.FirstOrDefaultAsync(s => s.RefreshToken == refreshToken, ct);
         return entity is null ? null : SessionOrmMapper.ToDomain(entity);
-    }
-
-    public override async Task RevokeAllByUserIdAsync(UserId userId, CancellationToken ct = default)
-    {
-        var now = DateTime.UtcNow;
-        var repo = GetRepo();
-        await repo
-            .Where(s => s.UserId == userId.Value && !s.IsRevoked && s.ExpiresAt > now)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(s => s.IsRevoked, true)
-                .SetProperty(s => s.RevokedAt, now), ct);
     }
 
     public override async Task<int> DeleteExpiredAsync(CancellationToken ct = default)
@@ -89,11 +78,4 @@ public class SessionDataSourcePostgres : SessionDataSourceContract
         return result;
     }
 
-    public override async Task<bool> ExistsByUserIdAndDeviceAsync(UserId userId, string deviceFingerprint, CancellationToken ct = default)
-    {
-        var now = DateTime.UtcNow;
-        var repo = GetRepo();
-        return await repo
-            .AnyAsync(s => s.UserId == userId.Value && !s.IsRevoked && s.ExpiresAt > now, ct);
-    }
 }

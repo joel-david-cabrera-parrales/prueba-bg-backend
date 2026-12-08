@@ -28,15 +28,15 @@ public class EfSessionRepository : ISessionRepository
         return await _dataSource.GetAllAsync(ct);
     }
 
-    public async Task<Session?> GetActiveByUserIdAsync(UserId userId, CancellationToken ct = default)
+    public async Task<Session?> GetActiveByUserIdAsync(int userSerialId, CancellationToken ct = default)
     {
-        var sessions = await _dataSource.FindActiveByUserIdAsync(userId, ct);
+        var sessions = await _dataSource.FindActiveByUserIdAsync(userSerialId, ct);
         return sessions.FirstOrDefault();
     }
 
-    public async Task<IEnumerable<Session>> GetActiveSessionsByUserIdAsync(UserId userId, CancellationToken ct = default)
+    public async Task<IEnumerable<Session>> GetActiveSessionsByUserIdAsync(int userSerialId, CancellationToken ct = default)
     {
-        return await _dataSource.FindActiveByUserIdAsync(userId, ct);
+        return await _dataSource.FindActiveByUserIdAsync(userSerialId, ct);
     }
 
     public async Task<Session> AddAsync(Session session, CancellationToken ct = default)
@@ -62,9 +62,9 @@ public class EfSessionRepository : ISessionRepository
         return session is not null;
     }
 
-    public async Task<int> CountActiveByUserIdAsync(UserId userId, CancellationToken ct = default)
+    public async Task<int> CountActiveByUserIdAsync(int userSerialId, CancellationToken ct = default)
     {
-        var sessions = await _dataSource.FindActiveByUserIdAsync(userId, ct);
+        var sessions = await _dataSource.FindActiveByUserIdAsync(userSerialId, ct);
         return sessions.Count();
     }
 }

@@ -45,7 +45,7 @@ public class LoginUseCaseImpl : LoginUseCaseContract
         if (!_passwordHasher.Verify(command.Password, user.PasswordHash.Value))
             throw new InvalidCredentialsException("Contraseña incorrecta.");
 
-        var activeCount = await _sessionRepository.CountActiveByUserIdAsync(user.Id, ct);
+        var activeCount = await _sessionRepository.CountActiveByUserIdAsync(user.SerialId, ct);
         if (activeCount >= SessionDomain.DefaultMaxSessionsPerUser)
             throw new MaxSessionsExceededException(user.Id, SessionDomain.DefaultMaxSessionsPerUser);
 
@@ -55,7 +55,8 @@ public class LoginUseCaseImpl : LoginUseCaseContract
 
         var session = Session.Create(
             sessionId,
-            user.Id,
+            0,
+            user.SerialId,
             AccessToken.Create(accessToken),
             RefreshToken.Create(refreshToken),
             TimeSpan.FromMinutes(60));
@@ -69,7 +70,7 @@ public class LoginUseCaseImpl : LoginUseCaseContract
             AccessToken = createdSession.AccessToken.Value,
             RefreshToken = createdSession.RefreshToken.Value,
             ExpiresAt = createdSession.ExpiresAt,
-            UserId = createdSession.UserId
+            UserId = user.Id
         };
     }
 }

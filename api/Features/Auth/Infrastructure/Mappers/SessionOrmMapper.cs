@@ -11,7 +11,8 @@ public static class SessionOrmMapper
         return new SessionOrmEntity
         {
             Id = session.Id.Value,
-            UserId = session.UserId.Value,
+            SerialId = session.SerialId,
+            UserId = session.UserId,
             AccessToken = session.AccessToken.Value,
             RefreshToken = session.RefreshToken.Value,
             ExpiresAt = session.ExpiresAt,
@@ -25,7 +26,8 @@ public static class SessionOrmMapper
     {
         return new Session(
             SessionId.Create(ormEntity.Id),
-            UserId.Create(ormEntity.UserId),
+            ormEntity.SerialId,
+            ormEntity.UserId,
             AccessToken.Create(ormEntity.AccessToken),
             RefreshToken.Create(ormEntity.RefreshToken),
             ormEntity.ExpiresAt,

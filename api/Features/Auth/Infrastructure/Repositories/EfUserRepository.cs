@@ -41,4 +41,14 @@ public class EfUserRepository : IUserRepository
     {
         return await _dataSource.ExistsByEmailAsync(email, ct);
     }
+
+    public async Task<User?> GetUserByGuidAsync(Guid guid, CancellationToken ct = default)
+    {
+        return await _dataSource.GetUserByGuidAsync(guid, ct);
+    }
+
+    public async Task<User?> GetUserBySerialIdAsync(int serialId, CancellationToken ct = default)
+    {
+        return await _dataSource.GetUserBySerialIdAsync(serialId, ct);
+    }
 }

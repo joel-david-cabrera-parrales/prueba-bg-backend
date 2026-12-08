@@ -73,4 +73,18 @@ public class UserDataSourcePostgres : UserDataSourceContract
         repo.Update(entity);
         return UserOrmMapper.ToDomain(entity);
     }
+
+    public override async Task<User?> GetUserByGuidAsync(Guid guid, CancellationToken ct = default)
+    {
+        var repo = GetRepo();
+        var entity = await repo.FirstOrDefaultAsync(u => u.Id == guid, ct);
+        return entity is null ? null : UserOrmMapper.ToDomain(entity);
+    }
+
+    public override async Task<User?> GetUserBySerialIdAsync(int serialId, CancellationToken ct = default)
+    {
+        var repo = GetRepo();
+        var entity = await repo.FirstOrDefaultAsync(u => u.SerialId == serialId, ct);
+        return entity is null ? null : UserOrmMapper.ToDomain(entity);
+    }
 }

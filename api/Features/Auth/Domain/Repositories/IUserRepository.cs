@@ -12,4 +12,6 @@ public interface IUserRepository
     Task<User> AddAsync(User user, CancellationToken ct = default);
     Task<User> UpdateAsync(User user, CancellationToken ct = default);
     Task<bool> ExistsByEmailAsync(Email email, CancellationToken ct = default);
+    Task<User?> GetUserByGuidAsync(Guid guid, CancellationToken ct = default);
+    Task<User?> GetUserBySerialIdAsync(int serialId, CancellationToken ct = default);
 }
