@@ -2,12 +2,23 @@ using Microsoft.OpenApi.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using Serilog;
+using api.Features.Auth.Application.Contracts;
+using api.Features.Auth.Application.Services;
+using api.Features.Auth.Application.UseCases;
+using api.Features.Auth.Domain.DataSources;
+using api.Features.Auth.Domain.Repositories;
+using api.Features.Auth.Domain.Services;
+using api.Features.Auth.Domain.UseCases;
+using api.Features.Auth.Infrastructure.DataSources;
+using api.Features.Auth.Infrastructure.Repositories;
+using api.Features.Auth.Infrastructure.Services;
+using api.Features.Shared.Domain.Contracts;
 using api.Features.Shared.Infrastructure.Contracts;
 using api.Features.Shared.Infrastructure.Persistence;
-using api.Features.Shared.Domain.Contracts;
 using api.Features.Shared.Infrastructure.Adapters;
 using api.Features.Shared.Infrastructure.Filters;
 using api.Features.Shared.Infrastructure.Middleware;
+using api.Features.Shared.Infrastructure.Services;
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(new ConfigurationBuilder()
@@ -53,13 +64,36 @@ try
 
     // Repositorio y Unit of Work (contrato abstracto + implementación EF Core)
     builder.Services.AddScoped(typeof(RepositoryBase<>), typeof(EfRepository<>));
-    builder.Services.AddScoped<UnitOfWorkBase, EfUnitOfWork>();
+    builder.Services.AddScoped<UnitOfWork, EfUnitOfWork>();
 
     // Token service (contrato + adaptador JWT)
     builder.Services.AddScoped<TokenServiceBase, JwtTokenAdapter>();
 
     // Password hasher (contrato + adaptador BCrypt) - Shared
     builder.Services.AddScoped<api.Features.Shared.Domain.Contracts.PasswordHasherBase, BcryptPasswordHasherAdapter>();
+
+    // Password hasher (contrato + adaptador BCrypt) - Auth domain
+    builder.Services.AddScoped<api.Features.Auth.Domain.Services.PasswordHasherBase, BcryptPasswordHasher>();
+
+    // Transaction context
+    builder.Services.AddScoped<TransactionContextContract, TransactionContext>();
+
+    // Data sources
+    builder.Services.AddScoped<SessionDataSourceContract, SessionDataSourcePostgres>();
+    builder.Services.AddScoped<UserDataSourceContract, UserDataSourcePostgres>();
+
+    // Auth repositories (ahora usan DataSources)
+    builder.Services.AddScoped<IUserRepository, EfUserRepository>();
+    builder.Services.AddScoped<ISessionRepository, EfSessionRepository>();
+
+    // Auth use cases
+    builder.Services.AddScoped<LoginUseCaseContract, LoginUseCaseImpl>();
+    builder.Services.AddScoped<RefreshSessionUseCaseContract, RefreshSessionUseCaseImpl>();
+    builder.Services.AddScoped<RevokeSessionUseCaseContract, RevokeSessionUseCaseImpl>();
+    builder.Services.AddScoped<RevokeAllUserSessionsUseCaseContract, RevokeAllUserSessionsUseCaseImpl>();
+
+    // Auth application service
+    builder.Services.AddScoped<AuthApplicationServiceBase, AuthApplicationService>();
 
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();

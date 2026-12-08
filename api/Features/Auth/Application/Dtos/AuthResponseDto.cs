@@ -6,4 +6,5 @@ public record AuthResponseDto
     public string RefreshToken { get; init; } = string.Empty;
     public DateTime ExpiresAt { get; init; }
     public string TokenType { get; init; } = "Bearer";
+    public Guid UserId { get; init; }
 }

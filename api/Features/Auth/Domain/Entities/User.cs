@@ -27,6 +27,16 @@ public sealed class User
         CreatedAt = DateTime.UtcNow;
     }
 
+    internal User(UserId id, Email email, PasswordHash passwordHash, bool isActive, DateTime createdAt, DateTime? updatedAt)
+    {
+        Id = id;
+        Email = email;
+        PasswordHash = passwordHash;
+        IsActive = isActive;
+        CreatedAt = createdAt;
+        UpdatedAt = updatedAt;
+    }
+
     public static User Create(UserId id, Email email, PasswordHash passwordHash, bool isActive = true)
     {
         return new User(id, email, passwordHash, isActive);

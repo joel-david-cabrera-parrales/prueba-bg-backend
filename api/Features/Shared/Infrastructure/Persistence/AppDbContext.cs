@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using api.Features.Auth.Infrastructure.Persistence;
 using api.Features.Shared.Infrastructure.Contracts;
 
 namespace api.Features.Shared.Infrastructure.Persistence;
@@ -9,9 +10,28 @@ public class AppDbContext : DbContext
     {
     }
 
+    public DbSet<UserOrmEntity> Users { get; set; }
+    public DbSet<SessionOrmEntity> Sessions { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        // Aquí se configurarán las entidades y relaciones cuando se agreguen
+
+        modelBuilder.Entity<UserOrmEntity>(entity =>
+        {
+            entity.HasKey(u => u.Id);
+            entity.HasIndex(u => u.Email).IsUnique();
+            entity.Property(u => u.Email).IsRequired().HasMaxLength(256);
+            entity.Property(u => u.PasswordHash).IsRequired().HasMaxLength(256);
+        });
+
+        modelBuilder.Entity<SessionOrmEntity>(entity =>
+        {
+            entity.HasKey(s => s.Id);
+            entity.HasIndex(s => s.UserId);
+            entity.HasIndex(s => s.RefreshToken).IsUnique();
+            entity.Property(s => s.AccessToken).IsRequired().HasMaxLength(500);
+            entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(500);
+        });
     }
 }

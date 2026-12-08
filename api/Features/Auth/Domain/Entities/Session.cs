@@ -32,6 +32,18 @@ public sealed class Session
         CreatedAt = DateTime.UtcNow;
     }
 
+    internal Session(SessionId id, UserId userId, AccessToken accessToken, RefreshToken refreshToken, DateTime expiresAt, bool isRevoked, DateTime createdAt, DateTime? revokedAt)
+    {
+        Id = id;
+        UserId = userId;
+        AccessToken = accessToken;
+        RefreshToken = refreshToken;
+        ExpiresAt = expiresAt;
+        IsRevoked = isRevoked;
+        CreatedAt = createdAt;
+        RevokedAt = revokedAt;
+    }
+
     public static Session Create(SessionId id, UserId userId, AccessToken accessToken, RefreshToken refreshToken, TimeSpan expiration)
     {
         var expiresAt = DateTime.UtcNow.Add(expiration);
