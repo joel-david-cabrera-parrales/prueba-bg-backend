@@ -15,6 +15,8 @@ public class OrderApplicationService : IOrderApplicationServiceBase
     private readonly CreateOrderUseCaseContract _createOrderUseCase;
     private readonly DecreaseStockUseCaseContract _decreaseStockUseCase;
     private readonly ClearCartUseCaseContract _clearCartUseCase;
+    private readonly GetOrdersUseCaseContract _getOrdersUseCase;
+    private readonly GetOrderByIdUseCaseContract _getOrderByIdUseCase;
     private readonly UnitOfWork _unitOfWork;
 
     public OrderApplicationService(
@@ -24,6 +26,8 @@ public class OrderApplicationService : IOrderApplicationServiceBase
         CreateOrderUseCaseContract createOrderUseCase,
         DecreaseStockUseCaseContract decreaseStockUseCase,
         ClearCartUseCaseContract clearCartUseCase,
+        GetOrdersUseCaseContract getOrdersUseCase,
+        GetOrderByIdUseCaseContract getOrderByIdUseCase,
         UnitOfWork unitOfWork)
     {
         _validateUserUseCase = validateUserUseCase;
@@ -32,6 +36,8 @@ public class OrderApplicationService : IOrderApplicationServiceBase
         _createOrderUseCase = createOrderUseCase;
         _decreaseStockUseCase = decreaseStockUseCase;
         _clearCartUseCase = clearCartUseCase;
+        _getOrdersUseCase = getOrdersUseCase;
+        _getOrderByIdUseCase = getOrderByIdUseCase;
         _unitOfWork = unitOfWork;
     }
 
@@ -62,4 +68,20 @@ public class OrderApplicationService : IOrderApplicationServiceBase
             return orderResult;
         }, ct);
     }
+
+    public override async Task<IEnumerable<GetOrdersResult>> GetOrdersAsync(GetOrdersCommand command, CancellationToken ct = default) =>
+        await _unitOfWork.ExecuteAsync(async () =>
+        {
+            var user = await _validateUserUseCase.ExecuteAsync(command.UserId.Value, ct);
+            if (user is null)
+                throw new InvalidOperationException($"El usuario con ID {command.UserId.Value} no existe.");
+
+            return await _getOrdersUseCase.ExecuteAsync(command, ct);
+        }, ct);
+
+    public override async Task<GetOrderByIdResult> GetOrderByIdAsync(GetOrderByIdCommand command, CancellationToken ct = default) =>
+        await _unitOfWork.ExecuteAsync(async () =>
+        {
+            return await _getOrderByIdUseCase.ExecuteAsync(command, ct);
+        }, ct);
 }

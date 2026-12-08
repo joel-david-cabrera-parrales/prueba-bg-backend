@@ -18,12 +18,15 @@ using api.Features.Shared.Application.Contracts;
 using api.Features.Shared.Domain.Contracts;
 using api.Features.Shared.Domain.UseCases;
 using api.Features.Health.Application.UseCases;
-using api.Features.Shared.Infrastructure.Contracts;
-using api.Features.Shared.Infrastructure.Persistence;
 using api.Features.Shared.Infrastructure.Adapters;
+using api.Features.Shared.Infrastructure.Contracts;
 using api.Features.Shared.Infrastructure.Filters;
 using api.Features.Shared.Infrastructure.Middleware;
+using api.Features.Shared.Infrastructure.Persistence;
 using api.Features.Shared.Infrastructure.Services;
+using SharedPasswordHasherBase = api.Features.Shared.Domain.Contracts.PasswordHasherBase;
+using AuthSeedApplicationService = api.Features.Auth.Application.Services.SeedApplicationService;
+using SalesSeedApplicationService = api.Features.Sales.Application.Services.SeedApplicationService;
 using api.Features.Health.Domain.Repositories;
 using api.Features.Health.Domain.UseCases;
 using api.Features.Health.Application.Contracts;
@@ -88,7 +91,7 @@ try
     builder.Services.AddScoped<TokenServiceBase, JwtTokenAdapter>();
 
     // Password hasher (contrato + adaptador BCrypt) - Shared
-    builder.Services.AddScoped<api.Features.Shared.Domain.Contracts.PasswordHasherBase, BcryptPasswordHasherAdapter>();
+    builder.Services.AddScoped<SharedPasswordHasherBase, BcryptPasswordHasherAdapter>();
 
     // Password hasher (contrato + adaptador BCrypt) - Auth domain
     builder.Services.AddScoped<api.Features.Auth.Domain.Services.PasswordHasherBase, BcryptPasswordHasher>();
@@ -114,7 +117,7 @@ try
     builder.Services.AddScoped<GetUserByGuidUseCase, GetUserByGuidUseCaseImpl>();
 
     // Auth application services
-    builder.Services.AddScoped<SeedApplicationServiceBase, api.Features.Auth.Application.Services.SeedApplicationService>();
+    builder.Services.AddScoped<SeedApplicationServiceBase, AuthSeedApplicationService>();
 
     // Auth application service
     builder.Services.AddScoped<AuthApplicationServiceBase, AuthApplicationService>();
@@ -132,7 +135,7 @@ try
     builder.Services.AddScoped<IOrderDataSourceContract, OrderDataSourcePostgres>();
     builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
     builder.Services.AddScoped<SeedProductsUseCaseContract, SeedProductsUseCaseImpl>();
-    builder.Services.AddScoped<ISalesApplicationServiceBase, api.Features.Sales.Application.Services.SeedApplicationService>();
+    builder.Services.AddScoped<ISalesApplicationServiceBase, SalesSeedApplicationService>();
 
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();

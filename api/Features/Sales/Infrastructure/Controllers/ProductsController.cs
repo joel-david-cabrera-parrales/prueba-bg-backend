@@ -1,0 +1,62 @@
+namespace api.Features.Sales.Infrastructure.Controllers;
+
+using api.Features.Sales.Application.Contracts;
+using api.Features.Sales.Application.Services;
+using api.Features.Sales.Domain.Interfaces.Commands;
+using api.Features.Sales.Domain.ValueObjects;
+using api.Features.Shared.Infrastructure.Filters;
+using Microsoft.AspNetCore.Mvc;
+
+[ApiController]
+[Route("api/products")]
+public class ProductsController : ControllerBase
+{
+    private readonly IProductApplicationServiceBase _productService;
+
+    public ProductsController(IProductApplicationServiceBase productService) =>
+        _productService = productService;
+
+    /// <summary>
+    /// Obtiene la lista de productos con filtros opcionales.
+    /// </summary>
+    /// <param name="nombre">Filtrar por nombre del producto (opcional).</param>
+    /// <param name="codigo">Filtrar por código del producto (opcional).</param>
+    /// <param name="categoria">Filtrar por categoría del producto (opcional).</param>
+    /// <returns>Lista de productos disponibles.</returns>
+    /// <response code="200">Lista de productos obtenida correctamente.</response>
+    /// <response code="401">No autorizado - token de autenticación requerido.</response>
+    [HttpGet]
+    [TypeFilter(typeof(JwtAuthorizationFilter))]
+    public async Task<IActionResult> GetProducts(
+        [FromQuery] string? nombre,
+        [FromQuery] string? codigo,
+        [FromQuery] string? categoria,
+        CancellationToken ct = default)
+    {
+        var command = new GetProductsCommand(
+            new UserId(Guid.Empty), // Se reemplazará con el usuario del token en futuro
+            nombre,
+            codigo,
+            categoria
+        );
+        var result = await _productService.GetProductsAsync(command, ct);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Obtiene el detalle de un producto por su identificador.
+    /// </summary>
+    /// <param name="productId">Identificador único del producto (UUID).</param>
+    /// <returns>Detalle del producto solicitado.</returns>
+    /// <response code="200">Producto encontrado.</response>
+    /// <response code="404">Producto no encontrado.</response>
+    /// <response code="401">No autorizado - token de autenticación requerido.</response>
+    [HttpGet("{productId}")]
+    [TypeFilter(typeof(JwtAuthorizationFilter))]
+    public async Task<IActionResult> GetProductById(Guid productId, CancellationToken ct = default)
+    {
+        var command = new GetProductByIdCommand(new UserId(Guid.Empty), productId);
+        var result = await _productService.GetProductByIdAsync(command, ct);
+        return Ok(result);
+    }
+}
