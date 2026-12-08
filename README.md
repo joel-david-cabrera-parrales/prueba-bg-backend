@@ -11,6 +11,16 @@ API REST en ASP.NET Core para autenticación, catálogo, carrito y órdenes. Usa
 - Swagger/OpenAPI y Serilog
 - Docker Compose para PostgreSQL y API
 
+## Arquitectura y decisiones
+
+- **Organización por features:** `Auth`, `Sales` y `Health` separan los casos de uso del dominio. `Shared` contiene persistencia, filtros, middleware y contratos comunes.
+- **Responsabilidades por capa:** los controllers reciben HTTP/DTOs; los servicios de aplicación coordinan casos de uso; el dominio contiene entidades y reglas; Infrastructure implementa EF Core, PostgreSQL, JWT y BCrypt.
+- **Persistencia:** los repositorios y data sources aíslan EF Core. `UnitOfWork` agrupa la creación de la orden, el descuento de stock y el vaciado del carrito en una transacción.
+- **Reglas autoritativas en el backend:** el servidor valida stock y calcula el descuento del 10% cuando el subtotal supera `$100`; el frontend solo presenta una estimación.
+- **Esquema SQL explícito:** las tablas se inicializan desde `docker/postgres/initdb/01-init.sql`, no desde migraciones EF. DTOs y mappers mantienen separadas las respuestas HTTP, entidades de persistencia y objetos de dominio.
+- **Semillas de desarrollo:** los usuarios y productos de prueba se crean mediante endpoints de seed; la semilla de productos omite SKU/códigos existentes.
+- **Pago:** no hay integración con una pasarela. La API crea órdenes y controla inventario; el método de pago de la interfaz es solo demostrativo.
+
 ## Requisitos por modo
 
 | Modo | Requisitos |
@@ -125,6 +135,22 @@ Salvo login, refresh, health y seed, los endpoints requieren `Authorization: Bea
 | `GET` | `/api/orders` | Lista las órdenes del usuario. |
 | `GET` | `/api/orders/{serialId}` | Devuelve el detalle de una orden con sus artículos. |
 | `GET` | `/api/health` | Comprueba el estado de la API y la conexión a la base. |
+
+## Evidencia de Swagger
+
+Capturas del Swagger local después de levantar la API:
+
+### Endpoints disponibles
+
+![Resumen de endpoints de Swagger](screenshots/swagger-endpoints.png)
+
+### Seed de usuarios
+
+![Respuesta del seed de usuarios](screenshots/swagger-seed.component.png)
+
+### Health check de la base de datos
+
+![Respuesta del health check](screenshots/swagger-health-component.png)
 
 La orden y el ajuste de stock se ejecutan en una transacción. Si el subtotal supera `$100`, se aplica un descuento del 10%. El backend no procesa pagos ni guarda direcciones de envío.
 
