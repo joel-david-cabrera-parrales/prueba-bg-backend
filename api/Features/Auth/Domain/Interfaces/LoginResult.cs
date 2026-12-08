@@ -1,8 +1,11 @@
-namespace api.Features.Auth.Domain.Dtos;
+using api.Features.Auth.Domain.ValueObjects;
 
-public sealed record AuthResult
+namespace api.Features.Auth.Domain.Interfaces;
+
+public record LoginResult
 {
     public string AccessToken { get; init; } = string.Empty;
     public string RefreshToken { get; init; } = string.Empty;
     public DateTime ExpiresAt { get; init; }
+    public UserId UserId { get; init; }
 }
