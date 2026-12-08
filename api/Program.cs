@@ -134,8 +134,27 @@ try
     builder.Services.AddScoped<ICartRepository, EfCartRepository>();
     builder.Services.AddScoped<IOrderDataSourceContract, OrderDataSourcePostgres>();
     builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
+
+    // Sales use cases
     builder.Services.AddScoped<SeedProductsUseCaseContract, SeedProductsUseCaseImpl>();
+    builder.Services.AddScoped<GetProductsUseCaseContract, GetProductsUseCaseImpl>();
+    builder.Services.AddScoped<GetProductByIdUseCaseContract, GetProductByIdUseCaseImpl>();
+    builder.Services.AddScoped<GetCartUseCaseContract, GetCartUseCaseImpl>();
+    builder.Services.AddScoped<AddToCartUseCaseContract, AddToCartUseCaseImpl>();
+    builder.Services.AddScoped<UpdateCartItemUseCaseContract, UpdateCartItemUseCaseImpl>();
+    builder.Services.AddScoped<RemoveCartItemUseCaseContract, RemoveCartItemUseCaseImpl>();
+    builder.Services.AddScoped<ClearCartUseCaseContract, ClearCartUseCaseImpl>();
+    builder.Services.AddScoped<CreateOrderUseCaseContract, CreateOrderUseCaseImpl>();
+    builder.Services.AddScoped<GetOrdersUseCaseContract, GetOrdersUseCaseImpl>();
+    builder.Services.AddScoped<GetOrderByIdUseCaseContract, GetOrderByIdUseCaseImpl>();
+    builder.Services.AddScoped<ValidateStockUseCaseContract, ValidateStockUseCaseImpl>();
+    builder.Services.AddScoped<DecreaseStockUseCaseContract, DecreaseStockUseCaseImpl>();
+
+    // Sales application services
     builder.Services.AddScoped<ISalesApplicationServiceBase, SalesSeedApplicationService>();
+    builder.Services.AddScoped<IProductApplicationServiceBase, ProductApplicationService>();
+    builder.Services.AddScoped<ICartApplicationServiceBase, CartApplicationService>();
+    builder.Services.AddScoped<IOrderApplicationServiceBase, OrderApplicationService>();
 
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();
