@@ -24,39 +24,42 @@ public class OrderDataSourcePostgres : IOrderDataSourceContract
 
     public async Task<Order?> GetBySerialIdAsync(SerialId serialId, CancellationToken ct = default)
     {
-        var orm = await Db.Orders.FirstOrDefaultAsync(x => x.SerialId == serialId.Value, ct);
+        var orm = await Db.Orders
+            .Include(order => order.Items)
+            .FirstOrDefaultAsync(order => order.SerialId == serialId.Value, ct);
         if (orm is null) return null;
 
-        var itemOrms = await Db.OrderItems.Where(x => x.OrderSerialId == orm.SerialId).ToListAsync(ct);
-        var items = itemOrms.Select(OrderItemOrmMapper.ToDomain).ToList();
+        var items = orm.Items.Select(OrderItemOrmMapper.ToDomain).ToList();
         return OrderOrmMapper.ToDomain(orm, items);
     }
 
     public async Task<Order?> GetByOrderIdAsync(OrderId id, CancellationToken ct = default)
     {
-        var orm = await Db.Orders.FirstOrDefaultAsync(x => x.Id == id.Value, ct);
+        var orm = await Db.Orders
+            .Include(order => order.Items)
+            .FirstOrDefaultAsync(order => order.Id == id.Value, ct);
         if (orm is null) return null;
 
-        var itemOrms = await Db.OrderItems.Where(x => x.OrderSerialId == orm.SerialId).ToListAsync(ct);
-        var items = itemOrms.Select(OrderItemOrmMapper.ToDomain).ToList();
+        var items = orm.Items.Select(OrderItemOrmMapper.ToDomain).ToList();
         return OrderOrmMapper.ToDomain(orm, items);
     }
 
     public async Task<IEnumerable<Order>> GetByUserIdAsync(string userId, CancellationToken ct = default)
     {
-        var orms = await Db.Orders.Where(x => x.UserId == userId).ToListAsync(ct);
-        var result = new List<Order>();
-        foreach (var orm in orms)
-        {
-            var itemOrms = await Db.OrderItems.Where(x => x.OrderSerialId == orm.SerialId).ToListAsync(ct);
-            result.Add(OrderOrmMapper.ToDomain(orm, itemOrms.Select(OrderItemOrmMapper.ToDomain).ToList()));
-        }
-        return result;
+        var orms = await Db.Orders
+            .Include(order => order.Items)
+            .Where(order => order.UserId == userId)
+            .ToListAsync(ct);
+
+        return orms.Select(order =>
+            OrderOrmMapper.ToDomain(order, order.Items.Select(OrderItemOrmMapper.ToDomain).ToList()));
     }
 
     public async Task AddAsync(Order order, CancellationToken ct = default)
     {
         var orm = OrderOrmMapper.ToOrmEntity(order);
         await Db.Orders.AddAsync(orm, ct);
+        await Db.SaveChangesAsync(ct);
+        order.SetSerialId(new SerialId(orm.SerialId));
     }
 }

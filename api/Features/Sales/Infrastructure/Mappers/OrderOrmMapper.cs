@@ -16,7 +16,8 @@ public static class OrderOrmMapper
         DiscountAmount = domain.DiscountAmount.Amount,
         TotalAmount = domain.TotalAmount.Amount,
         CreatedAt = domain.CreatedAt,
-        UpdatedAt = domain.UpdatedAt
+        UpdatedAt = domain.UpdatedAt,
+        Items = domain.Items.Select(OrderItemOrmMapper.ToOrmEntity).ToList(),
     };
 
     public static Order ToDomain(OrderOrmEntity orm, IEnumerable<OrderItem>? items = null) => Order.FromPersistence(

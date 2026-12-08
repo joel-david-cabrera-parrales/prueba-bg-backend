@@ -96,6 +96,10 @@ public class AppDbContext : DbContext
             entity.Property(o => o.Subtotal).HasColumnType("numeric(18,2)");
             entity.Property(o => o.DiscountAmount).HasColumnType("numeric(18,2)");
             entity.Property(o => o.TotalAmount).HasColumnType("numeric(18,2)");
+            entity.HasMany(o => o.Items)
+                .WithOne()
+                .HasForeignKey(item => item.OrderSerialId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<OrderItemOrmEntity>(entity =>

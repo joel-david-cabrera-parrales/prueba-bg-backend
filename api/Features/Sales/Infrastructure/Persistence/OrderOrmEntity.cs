@@ -12,4 +12,5 @@ public class OrderOrmEntity
     public decimal TotalAmount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public ICollection<OrderItemOrmEntity> Items { get; set; } = new List<OrderItemOrmEntity>();
 }
