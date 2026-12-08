@@ -1,5 +1,6 @@
 namespace api.Features.Sales.Application.Services;
 
+using api.Features.Sales.Application.Contracts;
 using api.Features.Sales.Domain.Interfaces.Commands;
 using api.Features.Sales.Domain.Interfaces.Results;
 using api.Features.Sales.Domain.UseCases;

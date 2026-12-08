@@ -29,6 +29,7 @@ using api.Features.Health.Domain.UseCases;
 using api.Features.Health.Application.Contracts;
 using api.Features.Health.Application.Services;
 using api.Features.Health.Infrastructure.Repositories;
+using api.Features.Sales.Application.Contracts;
 using api.Features.Sales.Application.Services;
 using api.Features.Sales.Application.UseCases;
 using api.Features.Sales.Domain.DataSources;
