@@ -25,19 +25,33 @@ public class OrderDataSourcePostgres : IOrderDataSourceContract
     public async Task<Order?> GetBySerialIdAsync(SerialId serialId, CancellationToken ct = default)
     {
         var orm = await Db.Orders.FirstOrDefaultAsync(x => x.SerialId == serialId.Value, ct);
-        return orm is null ? null : OrderOrmMapper.ToDomain(orm);
+        if (orm is null) return null;
+
+        var itemOrms = await Db.OrderItems.Where(x => x.OrderSerialId == orm.SerialId).ToListAsync(ct);
+        var items = itemOrms.Select(OrderItemOrmMapper.ToDomain).ToList();
+        return OrderOrmMapper.ToDomain(orm, items);
     }
 
     public async Task<Order?> GetByOrderIdAsync(OrderId id, CancellationToken ct = default)
     {
         var orm = await Db.Orders.FirstOrDefaultAsync(x => x.Id == id.Value, ct);
-        return orm is null ? null : OrderOrmMapper.ToDomain(orm);
+        if (orm is null) return null;
+
+        var itemOrms = await Db.OrderItems.Where(x => x.OrderSerialId == orm.SerialId).ToListAsync(ct);
+        var items = itemOrms.Select(OrderItemOrmMapper.ToDomain).ToList();
+        return OrderOrmMapper.ToDomain(orm, items);
     }
 
     public async Task<IEnumerable<Order>> GetByUserIdAsync(string userId, CancellationToken ct = default)
     {
         var orms = await Db.Orders.Where(x => x.UserId == userId).ToListAsync(ct);
-        return orms.Select(OrderOrmMapper.ToDomain);
+        var result = new List<Order>();
+        foreach (var orm in orms)
+        {
+            var itemOrms = await Db.OrderItems.Where(x => x.OrderSerialId == orm.SerialId).ToListAsync(ct);
+            result.Add(OrderOrmMapper.ToDomain(orm, itemOrms.Select(OrderItemOrmMapper.ToDomain).ToList()));
+        }
+        return result;
     }
 
     public async Task AddAsync(Order order, CancellationToken ct = default)

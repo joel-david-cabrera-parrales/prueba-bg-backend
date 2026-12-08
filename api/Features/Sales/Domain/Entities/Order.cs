@@ -53,6 +53,20 @@ public sealed class Order
         List<OrderItem> items)
         => new(null, id, userId, DateTime.UtcNow, OrderStatus.Pending, subtotal, discountAmount, totalAmount, items, DateTime.UtcNow, null);
 
+    public static Order FromPersistence(
+        SerialId serialId,
+        OrderId id,
+        string userId,
+        DateTime orderDate,
+        OrderStatus status,
+        Money subtotal,
+        Money discountAmount,
+        Money totalAmount,
+        List<OrderItem> items,
+        DateTime createdAt,
+        DateTime? updatedAt)
+        => new(serialId, id, userId, orderDate, status, subtotal, discountAmount, totalAmount, items, createdAt, updatedAt);
+
     public void SetSerialId(SerialId serialId)
     {
         SerialId = serialId;

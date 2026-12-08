@@ -40,7 +40,10 @@ public class RefreshSessionUseCaseImpl : RefreshSessionUseCaseContract
             throw new SessionNotFoundException(session.Id);
         }
 
-        var newAccessToken = _tokenService.GenerateToken(session.UserId.ToString());
+        var user = await _userRepository.GetUserBySerialIdAsync(session.UserId, ct)
+            ?? throw new UserNotFoundException($"No se encontró el usuario con identificador {session.UserId}.");
+
+        var newAccessToken = _tokenService.GenerateToken(user.Id.Value, user.Email.Value);
         var newRefreshToken = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
 
         session.RefreshTokens(
@@ -49,9 +52,6 @@ public class RefreshSessionUseCaseImpl : RefreshSessionUseCaseContract
             TimeSpan.FromMinutes(60));
 
         var updatedSession = await _sessionRepository.UpdateAsync(session, ct);
-
-        var user = await _userRepository.GetUserBySerialIdAsync(updatedSession.UserId, ct)
-            ?? throw new UserNotFoundException($"No se encontró el usuario con identificador {updatedSession.UserId}.");
 
         return new RefreshSessionResult
         {

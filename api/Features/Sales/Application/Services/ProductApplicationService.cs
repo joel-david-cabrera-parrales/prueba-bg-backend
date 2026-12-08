@@ -33,8 +33,7 @@ public class ProductApplicationService : IProductApplicationServiceBase
             if (user is null)
                 throw new InvalidOperationException($"El usuario con ID {command.UserId.Value} no existe.");
 
-            var result = await _getProductsUseCase.ExecuteAsync(command, ct);
-            return new[] { result };
+            return await _getProductsUseCase.ExecuteAsync(command, ct);
         }, ct);
 
     public override async Task<GetProductByIdResult> GetProductByIdAsync(GetProductByIdCommand command, CancellationToken ct = default) =>

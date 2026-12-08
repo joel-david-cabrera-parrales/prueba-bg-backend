@@ -19,12 +19,17 @@ public static class OrderOrmMapper
         UpdatedAt = domain.UpdatedAt
     };
 
-    public static Order ToDomain(OrderOrmEntity orm) => Order.Create(
+    public static Order ToDomain(OrderOrmEntity orm, IEnumerable<OrderItem>? items = null) => Order.FromPersistence(
+        new SerialId(orm.SerialId),
         new OrderId(orm.Id),
         orm.UserId,
+        orm.OrderDate,
+        Enum.TryParse<OrderStatus>(orm.Status, true, out var status) ? status : OrderStatus.Pending,
         new Money(orm.Subtotal),
         new Money(orm.DiscountAmount),
         new Money(orm.TotalAmount),
-        new List<OrderItem>()
+        items?.ToList() ?? new List<OrderItem>(),
+        orm.CreatedAt,
+        orm.UpdatedAt
     );
 }

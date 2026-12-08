@@ -50,7 +50,7 @@ public class LoginUseCaseImpl : LoginUseCaseContract
             throw new MaxSessionsExceededException(user.Id, SessionDomain.DefaultMaxSessionsPerUser);
 
         var sessionId = SessionId.CreateNew();
-        var accessToken = _tokenService.GenerateToken(command.Email.Value);
+        var accessToken = _tokenService.GenerateToken(user.Id.Value, command.Email.Value);
         var refreshToken = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
 
         var session = Session.Create(

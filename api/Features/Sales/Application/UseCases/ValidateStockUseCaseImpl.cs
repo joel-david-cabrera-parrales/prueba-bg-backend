@@ -32,9 +32,12 @@ public class ValidateStockUseCaseImpl : ValidateStockUseCaseContract
                 errors.Add($"Stock insuficiente para '{product.Name}'. Disponible: {product.Stock.Value}, solicitado: {item.Quantity}.");
         }
 
+        if (errors.Any())
+            throw new InsufficientStockException(string.Join(" ", errors));
+
         return new ValidateStockResult
         {
-            IsValid = !errors.Any(),
+            IsValid = true,
             Errors = errors
         };
     }

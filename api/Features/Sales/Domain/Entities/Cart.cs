@@ -32,6 +32,15 @@ public sealed class Cart
     public static Cart Create(Guid id, string userId)
         => new(null, id, userId, new List<CartItem>(), DateTime.UtcNow, null);
 
+    public static Cart FromPersistence(
+        SerialId serialId,
+        Guid id,
+        string userId,
+        List<CartItem> items,
+        DateTime createdAt,
+        DateTime? updatedAt)
+        => new(serialId, id, userId, items, createdAt, updatedAt);
+
     public void SetSerialId(SerialId serialId)
     {
         SerialId = serialId;

@@ -24,7 +24,11 @@ public class CartDataSourcePostgres : ICartDataSourceContract
     public async Task<Cart?> GetByUserIdAsync(string userId, CancellationToken ct = default)
     {
         var orm = await Db.Carts.FirstOrDefaultAsync(x => x.UserId == userId, ct);
-        return orm is null ? null : CartOrmMapper.ToDomain(orm);
+        if (orm is null) return null;
+
+        var itemOrms = await Db.CartItems.Where(x => x.CartSerialId == orm.SerialId).ToListAsync(ct);
+        var items = itemOrms.Select(CartItemOrmMapper.ToDomain).ToList();
+        return CartOrmMapper.ToDomain(orm, items);
     }
 
     public async Task AddAsync(Cart cart, CancellationToken ct = default)

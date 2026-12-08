@@ -99,7 +99,6 @@ public class AuthController : ControllerBase
 
     /// <summary>
     /// Revoca todas las sesiones activas del usuario autenticado.
-    /// El userId se extrae del token JWT, no del cuerpo de la petición.
     /// </summary>
     /// <param name="request">Motivo opcional de la revocación</param>
     /// <param name="ct">Token de cancelación de la operación</param>

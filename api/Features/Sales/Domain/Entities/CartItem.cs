@@ -38,6 +38,15 @@ public sealed class CartItem
         Quantity quantity)
         => new(null, id, productId, productName, unitPrice, quantity);
 
+    public static CartItem FromPersistence(
+        SerialId serialId,
+        Guid id,
+        Guid productId,
+        string productName,
+        Money unitPrice,
+        Quantity quantity)
+        => new(serialId, id, productId, productName, unitPrice, quantity);
+
     public void SetSerialId(SerialId serialId)
     {
         SerialId = serialId;

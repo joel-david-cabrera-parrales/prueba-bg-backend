@@ -21,7 +21,8 @@ public static class ProductOrmMapper
         UpdatedAt = domain.UpdatedAt
     };
 
-    public static Product ToDomain(ProductOrmEntity orm) => Product.Create(
+    public static Product ToDomain(ProductOrmEntity orm) => Product.FromPersistence(
+        new SerialId(orm.SerialId),
         new ProductId(orm.Id),
         new Sku(orm.Sku),
         orm.Code,
@@ -30,6 +31,8 @@ public static class ProductOrmMapper
         new Money(orm.Price),
         new Quantity(orm.Stock),
         new FotoUrl(orm.Foto),
-        orm.IsActive
+        orm.IsActive,
+        orm.CreatedAt,
+        orm.UpdatedAt
     );
 }

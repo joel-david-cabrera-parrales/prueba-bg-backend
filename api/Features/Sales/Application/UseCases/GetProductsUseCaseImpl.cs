@@ -14,7 +14,7 @@ public class GetProductsUseCaseImpl : GetProductsUseCaseContract
     public GetProductsUseCaseImpl(IProductRepository repository) =>
         _repository = repository;
 
-    public override async Task<GetProductsResult> ExecuteAsync(GetProductsCommand command, CancellationToken ct = default)
+    public override async Task<IEnumerable<GetProductsResult>> ExecuteAsync(GetProductsCommand command, CancellationToken ct = default)
     {
         var products = await _repository.GetAllAsync(ct);
 
@@ -24,7 +24,7 @@ public class GetProductsUseCaseImpl : GetProductsUseCaseContract
             (string.IsNullOrWhiteSpace(command.Category) || p.Category.Equals(command.Category, StringComparison.OrdinalIgnoreCase))
         );
 
-        var resultList = filtered.Select(p => new GetProductsResult(
+        return filtered.Select(p => new GetProductsResult(
             p.SerialId?.Value ?? 0,
             p.Id.Value,
             p.Sku.Value,
@@ -36,7 +36,5 @@ public class GetProductsUseCaseImpl : GetProductsUseCaseContract
             p.Foto.Value,
             p.IsActive
         )).ToList();
-
-        return resultList.FirstOrDefault() ?? new GetProductsResult(0, Guid.Empty, string.Empty, string.Empty, string.Empty, string.Empty, 0, 0, string.Empty, false);
     }
 }

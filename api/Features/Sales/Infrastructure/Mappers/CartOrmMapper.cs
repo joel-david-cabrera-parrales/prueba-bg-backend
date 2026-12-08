@@ -14,8 +14,12 @@ public static class CartOrmMapper
         UpdatedAt = domain.UpdatedAt
     };
 
-    public static Cart ToDomain(CartOrmEntity orm) => Cart.Create(
+    public static Cart ToDomain(CartOrmEntity orm, IEnumerable<CartItem>? items = null) => Cart.FromPersistence(
+        new SerialId(orm.SerialId),
         orm.Id,
-        orm.UserId
+        orm.UserId,
+        items?.ToList() ?? new List<CartItem>(),
+        orm.CreatedAt,
+        orm.UpdatedAt
     );
 }

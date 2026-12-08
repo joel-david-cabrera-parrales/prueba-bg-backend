@@ -41,8 +41,8 @@ public class AppDbContext : DbContext
             entity.HasIndex(s => s.RefreshToken).IsUnique();
             entity.Property(s => s.SerialId).ValueGeneratedOnAdd();
             entity.Property(s => s.UserId).IsRequired();
-            entity.Property(s => s.AccessToken).IsRequired().HasMaxLength(500);
-            entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(500);
+            entity.Property(s => s.AccessToken).IsRequired().HasMaxLength(2048);
+            entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(2048);
         });
 
         modelBuilder.Entity<ProductOrmEntity>(entity =>

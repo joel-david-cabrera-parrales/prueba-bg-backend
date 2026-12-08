@@ -23,7 +23,7 @@ public class DecreaseStockUseCaseImpl : DecreaseStockUseCaseContract
                 ?? throw new ProductNotFoundException($"Producto con ID {item.ProductId} no encontrado.");
 
             if (product.Stock.Value < item.Quantity)
-                throw new InsufficientStockException($"Stock insuficiente para '{product.Name}'.");
+                throw new InsufficientStockException($"Stock insuficiente para '{product.Name}'. Disponible: {product.Stock.Value}, solicitado: {item.Quantity}.");
 
             product.UpdateStock(new Quantity(product.Stock.Value - item.Quantity));
             await _repository.UpdateAsync(product, ct);

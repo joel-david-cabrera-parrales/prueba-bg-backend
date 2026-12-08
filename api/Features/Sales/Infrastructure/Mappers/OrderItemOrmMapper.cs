@@ -16,7 +16,8 @@ public static class OrderItemOrmMapper
         Subtotal = domain.Subtotal.Amount
     };
 
-    public static OrderItem ToDomain(OrderItemOrmEntity orm) => OrderItem.Create(
+    public static OrderItem ToDomain(OrderItemOrmEntity orm) => OrderItem.FromPersistence(
+        new SerialId(orm.SerialId),
         orm.Id,
         orm.ProductId,
         orm.ProductName,

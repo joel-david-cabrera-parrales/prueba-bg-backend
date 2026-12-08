@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using api.Features.Shared.Domain.Contracts;
@@ -39,7 +40,8 @@ public class JwtAuthorizationFilter : IAsyncAuthorizationFilter
         }
 
         var username = _tokenService.GetUsernameFromToken(token);
-        if (string.IsNullOrEmpty(username))
+        var userId = _tokenService.GetUserIdFromToken(token);
+        if (string.IsNullOrEmpty(username) || userId is null)
         {
             context.Result = new ObjectResult(new ApiResponse(false, null, "Token no contiene información de usuario válida", 401))
             {
@@ -48,7 +50,14 @@ public class JwtAuthorizationFilter : IAsyncAuthorizationFilter
             return;
         }
 
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, userId.Value.ToString()),
+            new(ClaimTypes.Name, username)
+        };
+        context.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Bearer"));
         context.HttpContext.Items["AuthenticatedUser"] = username;
+        context.HttpContext.Items["UserId"] = userId.Value;
         await Task.CompletedTask;
     }
 }

@@ -57,6 +57,21 @@ public sealed class Product
         bool isActive = true)
         => new(null, id, sku, code, name, category, price, stock, foto, isActive, DateTime.UtcNow, null);
 
+    public static Product FromPersistence(
+        SerialId serialId,
+        ProductId id,
+        Sku sku,
+        string code,
+        string name,
+        string category,
+        Money price,
+        Quantity stock,
+        FotoUrl foto,
+        bool isActive,
+        DateTime createdAt,
+        DateTime? updatedAt)
+        => new(serialId, id, sku, code, name, category, price, stock, foto, isActive, createdAt, updatedAt);
+
     public void SetSerialId(SerialId serialId)
     {
         SerialId = serialId;

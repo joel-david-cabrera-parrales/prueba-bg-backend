@@ -20,6 +20,9 @@ public class GetOrderByIdUseCaseImpl : GetOrderByIdUseCaseContract
         var order = await _repository.GetBySerialIdAsync(new SerialId(command.SerialId), ct)
             ?? throw new OrderNotFoundException($"Orden con ID {command.SerialId} no encontrada.");
 
+        if (order.UserId != command.UserId.Value.ToString())
+            throw new OrderNotFoundException($"Orden con ID {command.SerialId} no encontrada.");
+
         return new GetOrderByIdResult(
             order.SerialId?.Value ?? 0,
             order.Id.Value,

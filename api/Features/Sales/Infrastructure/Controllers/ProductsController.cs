@@ -1,7 +1,7 @@
 namespace api.Features.Sales.Infrastructure.Controllers;
 
+using System.Security.Claims;
 using api.Features.Sales.Application.Contracts;
-using api.Features.Sales.Application.Services;
 using api.Features.Sales.Domain.Interfaces.Commands;
 using api.Features.Sales.Domain.ValueObjects;
 using api.Features.Shared.Infrastructure.Filters;
@@ -22,6 +22,7 @@ public class ProductsController : ControllerBase
     /// <param name="nombre">Filtrar por nombre del producto (opcional).</param>
     /// <param name="codigo">Filtrar por código del producto (opcional).</param>
     /// <param name="categoria">Filtrar por categoría del producto (opcional).</param>
+    /// <param name="ct">Token de cancelación.</param>
     /// <returns>Lista de productos disponibles.</returns>
     /// <response code="200">Lista de productos obtenida correctamente.</response>
     /// <response code="401">No autorizado - token de autenticación requerido.</response>
@@ -33,12 +34,7 @@ public class ProductsController : ControllerBase
         [FromQuery] string? categoria,
         CancellationToken ct = default)
     {
-        var command = new GetProductsCommand(
-            new UserId(Guid.Empty), // Se reemplazará con el usuario del token en futuro
-            nombre,
-            codigo,
-            categoria
-        );
+        var command = new GetProductsCommand(GetCurrentUserId(), nombre, codigo, categoria);
         var result = await _productService.GetProductsAsync(command, ct);
         return Ok(result);
     }
@@ -47,16 +43,25 @@ public class ProductsController : ControllerBase
     /// Obtiene el detalle de un producto por su identificador.
     /// </summary>
     /// <param name="productId">Identificador único del producto (UUID).</param>
+    /// <param name="ct">Token de cancelación.</param>
     /// <returns>Detalle del producto solicitado.</returns>
     /// <response code="200">Producto encontrado.</response>
     /// <response code="404">Producto no encontrado.</response>
     /// <response code="401">No autorizado - token de autenticación requerido.</response>
-    [HttpGet("{productId}")]
+    [HttpGet("{productId:guid}")]
     [TypeFilter(typeof(JwtAuthorizationFilter))]
     public async Task<IActionResult> GetProductById(Guid productId, CancellationToken ct = default)
     {
-        var command = new GetProductByIdCommand(new UserId(Guid.Empty), productId);
+        var command = new GetProductByIdCommand(GetCurrentUserId(), productId);
         var result = await _productService.GetProductByIdAsync(command, ct);
         return Ok(result);
+    }
+
+    private UserId GetCurrentUserId()
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(value, out var userId))
+            throw new UnauthorizedAccessException("No se pudo obtener el usuario autenticado.");
+        return new UserId(userId);
     }
 }

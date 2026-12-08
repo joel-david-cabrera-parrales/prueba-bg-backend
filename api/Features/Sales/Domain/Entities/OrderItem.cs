@@ -38,6 +38,15 @@ public sealed class OrderItem
         Quantity quantity)
         => new(null, id, productId, productName, unitPrice, quantity);
 
+    public static OrderItem FromPersistence(
+        SerialId serialId,
+        Guid id,
+        Guid productId,
+        string productName,
+        Money unitPrice,
+        Quantity quantity)
+        => new(serialId, id, productId, productName, unitPrice, quantity);
+
     public void SetSerialId(SerialId serialId)
     {
         SerialId = serialId;
