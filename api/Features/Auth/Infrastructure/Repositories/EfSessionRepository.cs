@@ -41,13 +41,13 @@ public class EfSessionRepository : ISessionRepository
 
     public async Task<Session> AddAsync(Session session, CancellationToken ct = default)
     {
-        await _dataSource.SaveAsync(session, ct);
+        await _dataSource.AddAsync(session, ct);
         return session;
     }
 
     public async Task<Session> UpdateAsync(Session session, CancellationToken ct = default)
     {
-        await _dataSource.SaveAsync(session, ct);
+        await _dataSource.UpdateAsync(session, ct);
         return session;
     }
 

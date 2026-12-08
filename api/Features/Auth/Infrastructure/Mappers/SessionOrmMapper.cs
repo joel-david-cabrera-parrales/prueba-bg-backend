@@ -22,6 +22,16 @@ public static class SessionOrmMapper
         };
     }
 
+    public static void UpdateOrmEntity(Session session, SessionOrmEntity ormEntity)
+    {
+        ormEntity.UserId = session.UserId;
+        ormEntity.AccessToken = session.AccessToken.Value;
+        ormEntity.RefreshToken = session.RefreshToken.Value;
+        ormEntity.ExpiresAt = session.ExpiresAt;
+        ormEntity.IsRevoked = session.IsRevoked;
+        ormEntity.RevokedAt = session.RevokedAt;
+    }
+
     public static Session ToDomain(SessionOrmEntity ormEntity)
     {
         return new Session(

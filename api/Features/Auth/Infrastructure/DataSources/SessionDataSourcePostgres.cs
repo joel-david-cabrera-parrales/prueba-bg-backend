@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using api.Features.Auth.Domain.DataSources;
 using api.Features.Auth.Domain.Entities;
+using api.Features.Auth.Domain.Exceptions;
 using api.Features.Auth.Domain.ValueObjects;
 using api.Features.Auth.Infrastructure.Mappers;
 using api.Features.Auth.Infrastructure.Persistence;
@@ -30,11 +31,20 @@ public class SessionDataSourcePostgres : SessionDataSourceContract
             : _context.Sessions;
     }
 
-    public override async Task SaveAsync(Session session, CancellationToken ct = default)
+    public override async Task AddAsync(Session session, CancellationToken ct = default)
     {
         var ormEntity = SessionOrmMapper.ToOrmEntity(session);
         var repo = GetRepo();
         await repo.AddAsync(ormEntity, ct);
+    }
+
+    public override async Task UpdateAsync(Session session, CancellationToken ct = default)
+    {
+        var repo = GetRepo();
+        var ormEntity = await repo.FirstOrDefaultAsync(existing => existing.Id == session.Id.Value, ct)
+            ?? throw new SessionNotFoundException(session.Id);
+
+        SessionOrmMapper.UpdateOrmEntity(session, ormEntity);
     }
 
     public override async Task<IEnumerable<Session>> GetAllAsync(CancellationToken ct = default)
