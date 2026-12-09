@@ -21,6 +21,37 @@ API REST en ASP.NET Core para autenticación, catálogo, carrito y órdenes. Usa
 - **Semillas de desarrollo:** los usuarios y productos de prueba se crean mediante endpoints de seed; la semilla de productos omite SKU/códigos existentes.
 - **Pago:** no hay integración con una pasarela. La API crea órdenes y controla inventario; el método de pago de la interfaz es solo demostrativo.
 
+## Estructura del proyecto
+
+```text
+prueba-bg-backend/
+├── api/                                   # API ASP.NET Core
+│   ├── Features/                          # Organización por feature/caso de uso
+│   │   ├── Auth/                          # Autenticación y sesiones (JWT/refresh)
+│   │   ├── Sales/                         # Productos, carrito y órdenes
+│   │   ├── Health/                        # Endpoint de health check
+│   │   └── Shared/                        # Persistencia, middleware y contratos comunes
+│   │       ├── Application/
+│   │       ├── Domain/
+│   │       └── Infrastructure/
+│   ├── Program.cs                         # Composición de la aplicación y pipeline HTTP
+│   ├── appsettings.json                   # Configuración base
+│   ├── appsettings.Development.json       # Configuración de desarrollo
+│   ├── Dockerfile.dev                     # Imagen de desarrollo (dotnet watch)
+│   └── api.csproj
+├── docker/
+│   └── postgres/initdb/
+│       └── 01-init.sql                    # Esquema inicial de PostgreSQL
+├── postman/                               # Colección y entorno local de Postman
+├── screenshots/                           # Evidencias de Swagger
+├── docs/                                  # Enunciado/material de la prueba
+├── docker-compose.yml                     # Orquestación local (PostgreSQL + API)
+├── .env.example                           # Variables usadas por Docker Compose
+└── README.md
+```
+
+Cada feature en `api/Features/` sigue la separación `Application`, `Domain` e `Infrastructure`, alineada con la arquitectura descrita arriba.
+
 ## Requisitos por modo
 
 | Modo | Requisitos |
@@ -31,13 +62,26 @@ API REST en ASP.NET Core para autenticación, catálogo, carrito y órdenes. Usa
 
 ## 1. Desarrollo con Docker Compose
 
-Desde `backend/`:
+1. Crea un archivo `.env` a partir de `.env.example` y define las credenciales de PostgreSQL que usará Docker Compose:
 
-```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f backend
-```
+   ```env
+   DB_USER=postgres
+   DB_PASSWORD=<tu_contraseña>
+   DB_DATABASE=main_db
+   ```
+
+2. Desde `prueba-bg-backend/`, construye y levanta los servicios:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   Opcional: para seguir el arranque del backend o revisar el estado de los contenedores, usa:
+
+   ```bash
+   docker compose logs -f backend
+   docker compose ps
+   ```
 
 URLs locales:
 
@@ -47,23 +91,23 @@ URLs locales:
 | Swagger JSON | `http://localhost:5000/swagger/v1/swagger.json` |
 | PostgreSQL | `localhost:5442` |
 
-La base se crea usando `docker/postgres/initdb/01-init.sql` cuando se inicializa por primera vez el volumen. El script crea usuarios, sesiones, productos, carritos, artículos de carrito, órdenes y artículos de orden. El esquema se administra con este SQL; no se usan migraciones EF.
+La base de datos se inicializa la primera vez que se crea el volumen, usando `docker/postgres/initdb/01-init.sql`. El esquema se administra con SQL; no se usan migraciones de EF Core.
 
-> `docker compose down -v` borra el volumen y todos los datos locales.
+> `docker compose down -v` elimina el volumen y todos los datos locales.
 
-Para levantar la aplicación completa, siembra datos con los pasos de **Inicializar datos de prueba** y después inicia Angular siguiendo `../frontend-user-portal/README.md`.
+Para ejecutar la aplicación completa, primero carga los datos de prueba (ver **Inicializar datos de prueba**) y luego inicia el frontend con Angular siguiendo `../frontend-user-portal/README.md`.
 
 ## 2. Desarrollo local sin Docker
 
 1. Inicia PostgreSQL y ejecuta `docker/postgres/initdb/01-init.sql` si la base aún no tiene el esquema.
-2. Desde `backend/api/`, configura una conexión local. Por ejemplo:
+2. Desde `prueba-bg-backend/api/`, configura una conexión local. Por ejemplo (PowerShell):
 
 ```powershell
 $env:ConnectionStrings__DefaultConnection = 'Host=localhost;Port=5442;Database=main_db;Username=postgres;Password=postgres'
 dotnet run
 ```
 
-El perfil de `launchSettings.json` usa `http://localhost:5206`. Angular usa `src/environments/environment.development.ts` durante `npm start`/`ng serve`; si ejecutas el backend así, cambia en ese archivo `apiUrl` a `http://localhost:5206/api/` o configura la API para escuchar en el puerto `5000`.
+El perfil de `launchSettings.json` usa `http://localhost:5206`. Si ejecutas el backend con ese perfil, asegúrate de que el frontend apunte a `http://localhost:5206/api/` (o configura la API para escuchar en `5000`, que es el puerto esperado por defecto por el frontend).
 
 ## 3. Ejecución sin servidores de desarrollo (Release)
 
@@ -81,7 +125,7 @@ Este flujo no usa `dotnet watch`, `ng serve` ni los Dockerfiles `.dev`. Requiere
    Jwt__ExpiryMinutes=60
    ```
 
-2. Desde `backend/api/`, publica y ejecuta:
+2. Desde `prueba-bg-backend/api/`, publica y ejecuta:
 
    ```bash
    dotnet restore
@@ -152,13 +196,10 @@ Capturas del Swagger local después de levantar la API:
 
 ![Respuesta del health check](screenshots/swagger-health-component.png)
 
-La orden y el ajuste de stock se ejecutan en una transacción. Si el subtotal supera `$100`, se aplica un descuento del 10%. El backend no procesa pagos ni guarda direcciones de envío.
+## Notas adicionales
 
-## CORS y frontend local
-
-La política CORS actual permite los orígenes locales `http://localhost:4200` (Angular local) y `http://localhost:4201` (frontend en Docker). Si cambias puerto u origen, actualiza la política CORS en `api/Program.cs`. El frontend local apunta por defecto a `http://localhost:5000/api/`.
-
-Los Dockerfiles y Compose incluidos son de desarrollo (`dotnet watch` y `ng serve`); no son imágenes de Release.
+- **CORS:** la API permite por defecto `http://localhost:4200` (Angular local) y `http://localhost:4201` (frontend en Docker). Si usas otro origen, actualiza la política en `api/Program.cs` antes de desplegar.
+- **Docker/entorno local:** los Dockerfiles y el Compose incluidos son para desarrollo (`dotnet watch` y `ng serve`), no son imágenes de Release.
 
 ## Postman
 
@@ -166,10 +207,9 @@ Importa `postman/CarritoCompras.postman_collection.json` y `postman/CarritoCompr
 
 ## Compilar
 
+Desde `prueba-bg-backend/api/`:
+
 ```bash
-cd api
 dotnet restore
 dotnet build
 ```
-
-La clave JWT de `appsettings.json` es solo para desarrollo local. En otros entornos configura `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience` y la cadena de conexión mediante variables de entorno o un gestor de secretos.
