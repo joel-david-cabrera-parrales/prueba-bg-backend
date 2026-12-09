@@ -17,13 +17,15 @@ public class ProductsController : ControllerBase
         _productService = productService;
 
     /// <summary>
-    /// Obtiene la lista de productos con filtros opcionales.
+    /// Obtiene la lista de productos con filtros opcionales y paginación.
     /// </summary>
     /// <param name="nombre">Filtrar por nombre del producto (opcional).</param>
     /// <param name="codigo">Filtrar por código del producto (opcional).</param>
     /// <param name="categoria">Filtrar por categoría del producto (opcional).</param>
+    /// <param name="page">Número de página (1-based). Por defecto 1.</param>
+    /// <param name="pageSize">Tamaño de página. Por defecto 10, máximo 50.</param>
     /// <param name="ct">Token de cancelación.</param>
-    /// <returns>Lista de productos disponibles.</returns>
+    /// <returns>Lista paginada de productos disponibles.</returns>
     /// <response code="200">Lista de productos obtenida correctamente.</response>
     /// <response code="401">No autorizado - token de autenticación requerido.</response>
     [HttpGet]
@@ -32,9 +34,11 @@ public class ProductsController : ControllerBase
         [FromQuery] string? nombre,
         [FromQuery] string? codigo,
         [FromQuery] string? categoria,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
         CancellationToken ct = default)
     {
-        var command = new GetProductsCommand(GetCurrentUserId(), nombre, codigo, categoria);
+        var command = new GetProductsCommand(GetCurrentUserId(), nombre, codigo, categoria, page, pageSize);
         var result = await _productService.GetProductsAsync(command, ct);
         return Ok(result);
     }

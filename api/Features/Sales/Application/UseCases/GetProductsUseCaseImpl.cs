@@ -1,11 +1,9 @@
 namespace api.Features.Sales.Application.UseCases;
 
-using api.Features.Sales.Domain.Entities;
 using api.Features.Sales.Domain.Interfaces.Commands;
 using api.Features.Sales.Domain.Interfaces.Results;
 using api.Features.Sales.Domain.Repositories;
 using api.Features.Sales.Domain.UseCases;
-using api.Features.Sales.Domain.ValueObjects;
 
 public class GetProductsUseCaseImpl : GetProductsUseCaseContract
 {
@@ -14,17 +12,25 @@ public class GetProductsUseCaseImpl : GetProductsUseCaseContract
     public GetProductsUseCaseImpl(IProductRepository repository) =>
         _repository = repository;
 
-    public override async Task<IEnumerable<GetProductsResult>> ExecuteAsync(GetProductsCommand command, CancellationToken ct = default)
+    public override async Task<PagedResult<GetProductsResult>> ExecuteAsync(GetProductsCommand command, CancellationToken ct = default)
     {
-        var products = await _repository.GetAllAsync(ct);
+        var page = command.Page < 1 ? 1 : command.Page;
+        var pageSize = command.PageSize switch
+        {
+            < 1 => 10,
+            > 50 => 50,
+            _ => command.PageSize
+        };
 
-        var filtered = products.Where(p =>
-            (string.IsNullOrWhiteSpace(command.Name) || p.Name.Contains(command.Name, StringComparison.OrdinalIgnoreCase)) &&
-            (string.IsNullOrWhiteSpace(command.Code) || p.Code.Equals(command.Code, StringComparison.OrdinalIgnoreCase)) &&
-            (string.IsNullOrWhiteSpace(command.Category) || p.Category.Equals(command.Category, StringComparison.OrdinalIgnoreCase))
-        );
+        var (products, totalCount) = await _repository.GetPagedAsync(
+            command.Name,
+            command.Code,
+            command.Category,
+            page,
+            pageSize,
+            ct);
 
-        return filtered.Select(p => new GetProductsResult(
+        var items = products.Select(p => new GetProductsResult(
             p.SerialId?.Value ?? 0,
             p.Id.Value,
             p.Sku.Value,
@@ -36,5 +42,8 @@ public class GetProductsUseCaseImpl : GetProductsUseCaseContract
             p.Foto.Value,
             p.IsActive
         )).ToList();
+
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        return new PagedResult<GetProductsResult>(items, totalCount, page, pageSize, totalPages);
     }
 }

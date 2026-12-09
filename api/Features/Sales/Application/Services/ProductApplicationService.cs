@@ -26,7 +26,7 @@ public class ProductApplicationService : IProductApplicationServiceBase
         _unitOfWork = unitOfWork;
     }
 
-    public override async Task<IEnumerable<GetProductsResult>> GetProductsAsync(GetProductsCommand command, CancellationToken ct = default) =>
+    public override async Task<PagedResult<GetProductsResult>> GetProductsAsync(GetProductsCommand command, CancellationToken ct = default) =>
         await _unitOfWork.ExecuteAsync(async () =>
         {
             var user = await _validateUserUseCase.ExecuteAsync(command.UserId.Value, ct);

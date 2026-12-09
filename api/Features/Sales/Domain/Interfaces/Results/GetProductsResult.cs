@@ -12,3 +12,11 @@ public sealed record GetProductsResult(
     string Foto,
     bool IsActive
 );
+
+public sealed record PagedResult<T>(
+    IEnumerable<T> Items,
+    int TotalCount,
+    int Page,
+    int PageSize,
+    int TotalPages
+);

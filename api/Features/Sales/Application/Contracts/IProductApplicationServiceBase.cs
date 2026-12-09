@@ -5,6 +5,6 @@ using api.Features.Sales.Domain.Interfaces.Results;
 
 public abstract class IProductApplicationServiceBase
 {
-    public abstract Task<IEnumerable<GetProductsResult>> GetProductsAsync(GetProductsCommand command, CancellationToken ct = default);
+    public abstract Task<PagedResult<GetProductsResult>> GetProductsAsync(GetProductsCommand command, CancellationToken ct = default);
     public abstract Task<GetProductByIdResult> GetProductByIdAsync(GetProductByIdCommand command, CancellationToken ct = default);
 }

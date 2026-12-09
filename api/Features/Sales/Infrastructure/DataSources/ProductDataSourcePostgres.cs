@@ -40,6 +40,47 @@ public class ProductDataSourcePostgres : IProductDataSourceContract
         return orms.Select(ProductOrmMapper.ToDomain);
     }
 
+    public async Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedAsync(
+        string? name,
+        string? code,
+        string? category,
+        int page,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        var query = Db.Products.AsNoTracking().Where(product => product.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            var namePattern = $"%{name.Trim()}%";
+            query = query.Where(product => EF.Functions.ILike(product.Name, namePattern));
+        }
+
+        if (!string.IsNullOrWhiteSpace(code))
+        {
+            var codeValue = code.Trim();
+            query = query.Where(product => product.Code == codeValue);
+        }
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            var categoryPattern = $"%{category.Trim()}%";
+            query = query.Where(product => EF.Functions.ILike(product.Category ?? string.Empty, categoryPattern));
+        }
+
+        var totalCount = await query.CountAsync(ct);
+        var skip = (page - 1) * pageSize;
+
+        var orms = await query
+            .OrderBy(product => product.Name)
+            .ThenBy(product => product.SerialId)
+            .Skip(skip)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (orms.Select(ProductOrmMapper.ToDomain), totalCount);
+    }
+
     public async Task AddAsync(Product product, CancellationToken ct = default)
     {
         var orm = ProductOrmMapper.ToOrmEntity(product);

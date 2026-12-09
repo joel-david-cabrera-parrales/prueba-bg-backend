@@ -21,6 +21,15 @@ public class EfProductRepository : IProductRepository
     public Task<IEnumerable<Product>> GetAllAsync(CancellationToken ct = default) =>
         _dataSource.GetAllAsync(ct);
 
+    public Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedAsync(
+        string? name,
+        string? code,
+        string? category,
+        int page,
+        int pageSize,
+        CancellationToken ct = default) =>
+        _dataSource.GetPagedAsync(name, code, category, page, pageSize, ct);
+
     public Task AddAsync(Product product, CancellationToken ct = default) =>
         _dataSource.AddAsync(product, ct);
 
